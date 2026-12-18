@@ -540,6 +540,21 @@ header:hover{
 
 .privacy-policy-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border:1px solid rgba(255,65,75,.55);border-radius:999px;background:linear-gradient(135deg,rgba(229,9,20,.2),rgba(120,0,10,.16));color:#fff!important;font-size:.88rem;font-weight:800;letter-spacing:.2px;text-decoration:none!important;box-shadow:0 0 16px rgba(229,9,20,.12);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .privacy-policy-button:hover{transform:translateY(-2px);border-color:#ff4a52;box-shadow:0 0 22px rgba(229,9,20,.35)}
+
+/* GenXultra Magnetic UI */
+@media (hover:hover) and (pointer:fine) {
+  .gx-magnetic-active {
+    will-change: translate;
+    transition: translate .24s cubic-bezier(.2,.8,.2,1);
+  }
+  .gx-magnetic-active.gx-magnetic-near {
+    transition-duration: .12s;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gx-magnetic-active { translate: none !important; transition: none !important; }
+}
+
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2164049672290703" crossorigin="anonymous"></script>
 </head>
@@ -905,4 +920,59 @@ header:hover{
 })();
 
 </script>
+
+<script>
+/* GenXultra Magnetic UI — gentle pointer attraction */
+(() => {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!finePointer || reduceMotion) return;
+
+  const targets = document.querySelectorAll(
+    '.btn, .links a, .logo, .brand, .card, .game, .badge, .utility-btn, .theme-switch, .visitor-counter, .privacy-policy-button, .snake-pad button'
+  );
+  const items = [...targets].filter(el => !el.closest('.game-area') || el.matches('.snake-pad button'));
+  items.forEach(el => el.classList.add('gx-magnetic-active'));
+
+  let frame = 0;
+  let pending = null;
+  const reset = el => {
+    el.classList.remove('gx-magnetic-near');
+    el.style.translate = '0px 0px';
+  };
+
+  items.forEach(el => {
+    el.addEventListener('pointermove', event => {
+      pending = {el, x:event.clientX, y:event.clientY};
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!pending) return;
+        const {el:target, x, y} = pending;
+        const rect = target.getBoundingClientRect();
+        const dx = x - (rect.left + rect.width / 2);
+        const dy = y - (rect.top + rect.height / 2);
+        const distance = Math.hypot(dx, dy);
+        const range = target.matches('.card, .game, .badge') ? 145 : 115;
+        const strength = target.matches('.card, .game, .badge') ? .075 : .19;
+        if (distance > range) {
+          reset(target);
+          pending = null;
+          return;
+        }
+        const falloff = 1 - distance / range;
+        const limit = target.matches('.card, .game, .badge') ? 6 : 11;
+        const mx = Math.max(-limit, Math.min(limit, dx * strength * falloff));
+        const my = Math.max(-limit, Math.min(limit, dy * strength * falloff));
+        target.classList.add('gx-magnetic-near');
+        target.style.translate = mx.toFixed(2) + 'px ' + my.toFixed(2) + 'px';
+        pending = null;
+      });
+    }, {passive:true});
+    el.addEventListener('pointerleave', () => reset(el), {passive:true});
+    el.addEventListener('blur', () => reset(el));
+  });
+})();
+</script>
+
 </body></html>
