@@ -91,6 +91,41 @@ header:hover::after{opacity:1;filter:blur(7px) saturate(1.7);animation-duration:
 }
 @media(prefers-reduced-motion:reduce){header::after{animation:none!important}}
 
+
+/* Top-five premium effects: holographic cards, neon borders, cyber title, scroll zoom */
+.card,.game,.badge{isolation:isolate;position:relative;overflow:hidden}
+.card::after,.game::after,.badge::after{
+  content:"";position:absolute;inset:-120% -45%;z-index:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.04) 42%,rgba(255,95,95,.20) 49%,rgba(255,255,255,.16) 53%,transparent 62%);
+  transform:translateX(-42%) rotate(12deg);transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .35s;opacity:.45;
+}
+.card:hover::after,.game:hover::after,.badge:hover::after{transform:translateX(42%) rotate(12deg);opacity:1}
+.card:hover,.game:hover,.badge:hover{
+  border-color:rgba(255,70,70,.85);
+  box-shadow:0 0 0 1px rgba(255,55,65,.16),0 14px 38px rgba(229,9,20,.2),0 0 24px rgba(229,9,20,.18);
+}
+.card>* ,.game>* ,.badge>*{position:relative;z-index:1}
+h1 span,.hero h1 span{
+  animation:gxCyberGlitch 5.5s steps(1,end) infinite;
+  text-shadow:1px 0 rgba(255,40,65,.35),-1px 0 rgba(255,150,100,.25);
+}
+@keyframes gxCyberGlitch{
+  0%,91%,93%,97%,100%{transform:translate(0);filter:none}
+  92%{transform:translate(2px,-1px);text-shadow:-2px 0 #ff2638,2px 0 #ff9b70;filter:brightness(1.25)}
+  94%{transform:translate(-2px,1px);text-shadow:2px 0 #ff2638,-2px 0 #ff9b70}
+  96%{transform:translate(1px,0);filter:brightness(1.18)}
+}
+.reveal{transform:translateY(28px) scale(.94)}
+.reveal.visible{transform:translateY(0) scale(1)}
+@media(hover:hover) and (pointer:fine){
+  .gx-magnetic{will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+}
+@media(prefers-reduced-motion:reduce){
+  h1 span,.hero h1 span{animation:none!important}
+  .card::after,.game::after,.badge::after{transition:none!important}
+  .reveal,.reveal.visible{transform:none!important}
+}
+
 </style>
 </head>
 <body>
