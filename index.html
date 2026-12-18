@@ -109,7 +109,7 @@
     body.light-theme .game-tools input{background:#fff}
     body.light-theme #back-to-top{background:rgba(255,255,255,.92);color:#171717}
     /* Illustrated landscape day/night switch inspired by the supplied reference */
-    .theme-switch{position:relative;width:184px;height:74px;flex:0 0 184px;padding:0;border:5px solid #252832;border-radius:50px;overflow:hidden;isolation:isolate;cursor:pointer;background:#292d36;box-shadow:0 8px 22px rgba(0,0,0,.38),inset 0 2px 5px rgba(0,0,0,.35);transition:transform .3s ease,box-shadow .4s ease}
+    .theme-switch{position:relative;width:148px;height:62px;flex:0 0 148px;padding:0;border:4px solid #252832;border-radius:50px;overflow:hidden;isolation:isolate;cursor:pointer;background:#292d36;box-shadow:0 6px 18px rgba(0,0,0,.32),inset 0 2px 5px rgba(0,0,0,.3);transition:transform .3s ease,box-shadow .4s ease}
     .theme-switch:hover{transform:translateY(-2px) scale(1.025);box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 20px rgba(171,130,255,.2)}
     .theme-switch:active{transform:scale(.98)}
     .theme-switch:focus-visible{outline:3px solid #ffb84d;outline-offset:4px}
@@ -129,13 +129,13 @@
     .scene-cloud:before,.scene-cloud:after{content:"";position:absolute;bottom:2px;border-radius:50%;background:inherit}
     .scene-cloud:before{width:15px;height:15px;left:5px}.scene-cloud:after{width:12px;height:12px;left:17px}
     .scene-cloud.cloud-two{left:105px;top:26px;transform:scale(.7);opacity:.6}
-    .theme-knob{position:absolute;z-index:4;left:3px;top:2px;width:62px;height:62px;border-radius:50%;background:#20242d;border:5px solid #8b82b9;box-shadow:0 2px 12px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .72s cubic-bezier(.22,1,.36,1),border-color .6s ease}
+    .theme-knob{position:absolute;z-index:4;left:2px;top:2px;width:50px;height:50px;border-radius:50%;background:#20242d;border:4px solid #8b82b9;box-shadow:0 2px 10px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .72s cubic-bezier(.22,1,.36,1),border-color .6s ease}
     body.light-theme .night-scene{opacity:0}
     body.light-theme .day-scene{opacity:1}
-    body.light-theme .theme-knob{transform:translateX(108px);border-color:#e8a0b3}
+    body.light-theme .theme-knob{transform:translateX(84px);border-color:#e8a0b3}
     body.light-theme .theme-switch:hover{box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 20px rgba(255,145,177,.25)}
-    @media(max-width:800px){.theme-switch{width:148px;height:62px;flex-basis:148px;border-width:4px}.theme-knob{width:50px;height:50px;left:2px;top:2px;border-width:4px}body.light-theme .theme-knob{transform:translateX(86px)}.scene-moon{right:23px}.scene-stars{right:43px}}
-    @media(max-width:560px){.theme-switch{width:136px;height:58px;flex-basis:136px}.theme-knob{width:46px;height:46px}body.light-theme .theme-knob{transform:translateX(78px)}}
+    @media(max-width:800px){.theme-switch{width:136px;height:58px;flex-basis:136px}.theme-knob{width:46px;height:46px;left:2px;top:2px}body.light-theme .theme-knob{transform:translateX(78px)}.scene-moon{right:23px}.scene-stars{right:43px}}
+    @media(max-width:560px){.theme-switch{width:126px;height:54px;flex-basis:126px}.theme-knob{width:42px;height:42px}body.light-theme .theme-knob{transform:translateX(72px)}}
     @media(prefers-reduced-motion:reduce){.theme-switch,.theme-knob,.theme-scene{transition:none!important}}
     /* Smooth premium navigation motion */
     .links{align-items:center;gap:8px}
