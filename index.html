@@ -52,28 +52,20 @@
     .menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:9px;padding:8px 11px;font-size:1.1rem}
 
 
-    /* Subscribe button smoothly docks to the screen edge while Videos is active */
-    .nav-cta.video-docked{
-      position:fixed!important;
-      z-index:80;
-      top:92px;
-      right:max(3%,calc((100vw - 1160px)/2));
-      transform:translateY(-125%);
-      opacity:0;
+    /* Floating Subscribe clone is attached to body, avoiding sticky-header clipping. */
+    .nav-cta.video-docked{visibility:hidden!important}
+    .video-subscribe-float{
+      position:fixed!important;top:92px;right:max(3%,calc((100vw - 1160px)/2));
+      z-index:1001;opacity:0;visibility:hidden;pointer-events:none;
+      transform:translateY(-24px);
       border-radius:0 0 14px 14px;
       box-shadow:0 10px 34px rgba(229,9,20,.32);
-      transition:transform .72s cubic-bezier(.2,.85,.25,1),opacity .4s ease,box-shadow .3s ease!important;
+      transition:transform .65s cubic-bezier(.2,.85,.25,1),opacity .35s ease,visibility .35s;
     }
-    .nav-cta.video-docked.is-visible{transform:translateY(0);opacity:1}
-    .nav-cta.video-docked:hover{transform:translateY(2px) scale(1.035)}
-    @media(max-width:560px){
-      .nav-cta.video-docked{top:82px;right:14px;border-radius:0 0 13px 13px}
-      .nav-cta.video-docked.is-visible{transform:translateY(0)}
-      .nav-cta.video-docked:hover{transform:translateY(2px) scale(1.025)}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .nav-cta.video-docked{transition:none!important}
-    }
+    .video-subscribe-float.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+    .video-subscribe-float:hover{transform:translateY(2px) scale(1.035)}
+    @media(max-width:560px){.video-subscribe-float{top:82px;right:14px;border-radius:0 0 13px 13px}}
+    @media(prefers-reduced-motion:reduce){.video-subscribe-float{transition:none!important}}
 
     /* Gaming animations */
     .hero>div:first-child{animation:slideIn .85s ease both}
@@ -747,18 +739,23 @@ h1 span,.hero h1 span{
 
 
 
-  // Move the existing header Subscribe button to the screen edge while Videos is in view.
+  // Show a separate Subscribe button below the header while Videos is visible.
   (() => {
     const videosSection=document.getElementById('videos');
-    const subscribeButton=document.querySelector('header .nav-cta');
-    if(!videosSection||!subscribeButton||!('IntersectionObserver' in window))return;
+    const original=document.querySelector('header .nav-cta');
+    if(!videosSection||!original||!('IntersectionObserver' in window))return;
+    const floating=original.cloneNode(true);
+    floating.classList.remove('nav-cta');
+    floating.classList.add('video-subscribe-float');
+    floating.setAttribute('aria-label','Subscribe to GenXultra Gaming Pro');
+    document.body.appendChild(floating);
     const observer=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
         const active=entry.isIntersecting;
-        subscribeButton.classList.toggle('video-docked',active);
-        requestAnimationFrame(()=>subscribeButton.classList.toggle('is-visible',active));
+        original.classList.toggle('video-docked',active);
+        floating.classList.toggle('is-visible',active);
       });
-    },{threshold:0.22});
+    },{threshold:0.18});
     observer.observe(videosSection);
   })();
 
