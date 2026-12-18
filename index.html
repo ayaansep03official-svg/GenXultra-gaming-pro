@@ -56,20 +56,20 @@
     .nav-cta.video-docked{
       position:fixed!important;
       z-index:80;
-      top:50%;
-      right:-240px;
-      transform:translateY(-50%);
+      top:92px;
+      right:max(3%,calc((100vw - 1160px)/2));
+      transform:translateY(-125%);
       opacity:0;
-      border-radius:14px 0 0 14px;
+      border-radius:0 0 14px 14px;
       box-shadow:0 10px 34px rgba(229,9,20,.32);
-      transition:right .75s cubic-bezier(.2,.85,.25,1),opacity .45s ease,box-shadow .3s ease!important;
+      transition:transform .72s cubic-bezier(.2,.85,.25,1),opacity .4s ease,box-shadow .3s ease!important;
     }
-    .nav-cta.video-docked.is-visible{right:0;opacity:1}
-    .nav-cta.video-docked:hover{transform:translateY(-50%) scale(1.035)}
+    .nav-cta.video-docked.is-visible{transform:translateY(0);opacity:1}
+    .nav-cta.video-docked:hover{transform:translateY(2px) scale(1.035)}
     @media(max-width:560px){
-      .nav-cta.video-docked{top:auto;bottom:18px;right:-240px;transform:none;border-radius:14px 0 0 14px}
-      .nav-cta.video-docked.is-visible{right:0}
-      .nav-cta.video-docked:hover{transform:scale(1.025)}
+      .nav-cta.video-docked{top:82px;right:14px;border-radius:0 0 13px 13px}
+      .nav-cta.video-docked.is-visible{transform:translateY(0)}
+      .nav-cta.video-docked:hover{transform:translateY(2px) scale(1.025)}
     }
     @media(prefers-reduced-motion:reduce){
       .nav-cta.video-docked{transition:none!important}
