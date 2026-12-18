@@ -79,6 +79,26 @@
 \n
 
 
+
+    /* Theme controls, searchable cards and polished utility controls */
+    .utility-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:1rem;cursor:pointer;transition:transform .25s,background .25s,border-color .25s}
+    .utility-btn:hover{transform:translateY(-3px) rotate(-5deg);background:rgba(229,9,20,.16);border-color:rgba(255,70,70,.5)}
+    .game-tools{max-width:460px;margin:0 auto 24px}
+    .game-tools input{width:100%;padding:14px 17px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+    .game-tools input:focus{border-color:#e50914;box-shadow:0 0 0 4px rgba(229,9,20,.12)}
+    #search-status{display:block;text-align:center;color:var(--muted);font-size:.82rem;margin-top:7px;min-height:1.2em}
+    .games-launch{text-align:center;margin-top:30px}
+    .card[hidden]{display:none!important}
+    body.light-theme{--bg:#f2f2f4;--panel:#fff;--panel2:#fff;--text:#171717;--muted:#555;--line:rgba(190,20,30,.2);background:radial-gradient(ellipse at 80% 0%,rgba(229,9,20,.12),transparent 34%),#f2f2f4}
+    body.light-theme header{background:rgba(255,255,255,.88);box-shadow:0 12px 38px rgba(0,0,0,.1)}
+    body.light-theme .links{color:#555}
+    body.light-theme .links a{color:#555}
+    body.light-theme .links a.active,body.light-theme .links a:hover{color:#111}
+    body.light-theme .float-tag{background:rgba(255,255,255,.92);color:#222}
+    body.light-theme .game-tools input{background:#fff}
+    body.light-theme #back-to-top{background:rgba(255,255,255,.92);color:#171717}
+    @media(max-width:800px){.utility-btn{width:36px;height:36px}}
+
     /* Smooth premium navigation motion */
     .links{align-items:center;gap:8px}
     .links a{
@@ -191,6 +211,7 @@
   <div class="links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#videos">Videos</a><a href="#about">About</a></div>
   <a class="btn nav-cta" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe ↗</a>
   <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
+<button class="utility-btn" id="theme-toggle" type="button" aria-label="Toggle light theme" title="Toggle theme">☀️</button><button class="utility-btn" id="sound-toggle" type="button" aria-label="Toggle sound effects" aria-pressed="false" title="Sound effects">🔇</button>
 </nav></div></header>
 <main>
   <div class="wrap"><section class="hero" id="home">
@@ -201,7 +222,8 @@
     <div class="hero-art"><span class="float-tag tag-one">🎮 GAME ON</span><div class="controller">🎮</div><span class="float-tag tag-two">LEVEL UP ↑</span></div>
   </section></div>
   <section id="games"><div class="wrap"><div class="section-head"><div class="eyebrow">Choose your adventure</div><h2>Inside the Gaming Zone</h2><p>A home for every kind of gaming moment.</p></div>
-    <div class="grid">
+    <div class="game-tools"><input id="game-search" type="search" placeholder="Search gaming categories..." aria-label="Search gaming categories"><span id="search-status" aria-live="polite"></span></div>
+    <div class="grid" id="game-cards">
       <article class="card"><div class="icon">🕹️</div><h3>Gameplay</h3><p>Follow entertaining gameplay sessions and discover new gaming moments.</p></article>
       <article class="card"><div class="icon">⚡</div><h3>Challenges</h3><p>Fun challenges, unexpected twists and exciting goals to chase.</p></article>
       <article class="card"><div class="icon">🏆</div><h3>Epic Moments</h3><p>Memorable plays, highlights and the moments worth watching again.</p></article>
@@ -316,6 +338,55 @@
   sectionLinks.forEach(link=>link.addEventListener('click',()=>{
     sectionLinks.forEach(item=>{item.classList.toggle('active',item===link);if(item===link)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current')});
   }));
+
+
+  // Search cards by title and description.
+  const gameSearch=document.getElementById('game-search');
+  const searchStatus=document.getElementById('search-status');
+  if(gameSearch){
+    const searchableCards=[...document.querySelectorAll('#game-cards .card')];
+    gameSearch.addEventListener('input',()=>{
+      const q=gameSearch.value.trim().toLowerCase();let shown=0;
+      searchableCards.forEach(card=>{
+        const match=card.textContent.toLowerCase().includes(q);
+        card.hidden=!match;if(match)shown++;
+      });
+      searchStatus.textContent=q?(shown+' result'+(shown===1?'':'s')+' found'):'';
+    });
+  }
+
+  // Theme preference is saved on this browser.
+  const themeToggle=document.getElementById('theme-toggle');
+  const savedTheme=localStorage.getItem('gx-theme');
+  if(savedTheme==='light')document.body.classList.add('light-theme');
+  const syncThemeButton=()=>{themeToggle.textContent=document.body.classList.contains('light-theme')?'🌙':'☀️';themeToggle.setAttribute('aria-label',document.body.classList.contains('light-theme')?'Switch to dark theme':'Switch to light theme')};
+  syncThemeButton();
+  themeToggle.addEventListener('click',()=>{
+    document.body.classList.toggle('light-theme');
+    localStorage.setItem('gx-theme',document.body.classList.contains('light-theme')?'light':'dark');
+    syncThemeButton();
+  });
+
+  // Optional tiny UI sound; no audio plays until the visitor enables it.
+  const soundToggle=document.getElementById('sound-toggle');
+  let soundEnabled=localStorage.getItem('gx-sound')==='on';
+  let audioContext=null;
+  const syncSoundButton=()=>{soundToggle.textContent=soundEnabled?'🔊':'🔇';soundToggle.setAttribute('aria-pressed',String(soundEnabled))};
+  const playUiSound=()=>{
+    if(!soundEnabled)return;
+    try{
+      audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+      osc.type='sine';osc.frequency.value=620;gain.gain.setValueAtTime(.035,audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.09);
+      osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.09);
+    }catch(e){}
+  };
+  syncSoundButton();
+  soundToggle.addEventListener('click',()=>{
+    soundEnabled=!soundEnabled;localStorage.setItem('gx-sound',soundEnabled?'on':'off');syncSoundButton();playUiSound();
+  });
+  document.querySelectorAll('.btn').forEach(btn=>btn.addEventListener('click',playUiSound));
 
   document.getElementById('menu').addEventListener('click',()=>document.getElementById('navlinks').classList.toggle('open'));
   document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
