@@ -48,6 +48,7 @@
     .cta{text-align:center;border:1px solid var(--line);border-radius:26px;padding:55px 20px;background:radial-gradient(ellipse at center,rgba(229,9,20,.22),transparent 70%),var(--panel)}
     .cta h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:10px}.cta p{color:var(--muted);margin-bottom:24px}
     footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:.88rem}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .visitor-counter{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid rgba(190,28,45,.42);border-radius:999px;background:rgba(75,0,12,.25);color:var(--text);font-weight:800;letter-spacing:.5px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.visitor-counter .counter-icon{color:#ff5968}.visitor-counter strong{color:#ff6572;font-variant-numeric:tabular-nums}.visitor-counter small{color:var(--muted);font-size:.68rem;letter-spacing:1.2px;text-transform:uppercase}
     .menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:9px;padding:8px 11px;font-size:1.1rem}
 
     /* Gaming animations */
@@ -317,9 +318,31 @@
   <section id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">Who we are</div><h2>About GenXultra</h2></div><p class="about"><strong>GenXultra Gaming Pro</strong> is all about enjoying games, sharing entertaining gameplay and building a fun gaming community. Whether you're here for the action or just to have a good time, welcome aboard!</p></div></section>
   <section><div class="wrap"><div class="cta"><div class="eyebrow">Join the community</div><h2>Ready to level up?</h2><p>Subscribe and be part of the GenXultra Gaming Pro journey.</p><a class="btn subscribe-btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe on YouTube ↗</a></div></div></section>
 </main>
-<footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
+<footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><div class="visitor-counter" aria-live="polite"><span class="counter-icon">◉</span><span><strong id="visitor-total">—</strong> <small>Total Visitors</small></span></div><span>Made for gamers. Built with passion. 🎮</span></div></footer>
 <script>
   document.getElementById('year').textContent=new Date().getFullYear();
+
+  // Privacy-friendly unique visitor counter (Cloudflare Pages Functions + D1).
+  // No IP address, name, email, or precise location is collected.
+  (async()=>{
+    const counter=document.getElementById('visitor-total');
+    if(!counter)return;
+    const ua=navigator.userAgent||'';
+    if(/bot|crawler|spider|headless|lighthouse|pagespeed/i.test(ua))return;
+    // Set this flag in the site owner's browser to exclude their own visits.
+    if(localStorage.getItem('gx-counter-exclude')==='1')return;
+    try{
+      let visitorId=localStorage.getItem('gx-gaming-visitor-id');
+      if(!visitorId){
+        visitorId=(crypto.randomUUID?crypto.randomUUID():('gx-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));
+        localStorage.setItem('gx-gaming-visitor-id',visitorId);
+      }
+      const response=await fetch('/api/visits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId}),cache:'no-store'});
+      if(!response.ok)throw new Error('Counter unavailable');
+      const data=await response.json();
+      if(Number.isFinite(data.total))counter.textContent=data.total.toLocaleString();
+    }catch(error){counter.textContent='—';counter.title='Visitor counter temporarily unavailable';}
+  })();
 
   // Cursor aura and gentle 3D hero movement on desktop only.
   if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
