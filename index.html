@@ -292,6 +292,68 @@ h1 span,.code{filter:drop-shadow(0 0 14px rgba(229,9,20,.24))}
 .ttt button:focus-visible,.memory button:focus-visible,.choice:focus-visible{box-shadow:0 0 18px rgba(229,9,20,.38)}
 @media(prefers-reduced-motion:reduce){header,.card,.game,.btn,button{transition:none!important}}
 
+
+/* Soft neumorphic day/night control inspired by the supplied reference */
+.theme-switch{
+  overflow:visible;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;
+  background:linear-gradient(145deg,#171717,#090909);
+  box-shadow:8px 9px 20px rgba(0,0,0,.48),-5px -5px 15px rgba(255,255,255,.045),inset 2px 2px 7px rgba(255,255,255,.055),inset -3px -3px 8px rgba(0,0,0,.55);
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease,background .55s ease;
+}
+.theme-switch:hover{
+  transform:translateY(-3px) scale(1.045);
+  box-shadow:10px 13px 25px rgba(0,0,0,.5),-5px -5px 17px rgba(255,255,255,.07),0 0 24px rgba(229,9,20,.24),inset 2px 2px 8px rgba(255,255,255,.07);
+}
+.theme-switch:active{transform:translateY(0) scale(.97)}
+.theme-switch .theme-knob{
+  background:linear-gradient(145deg,#343434,#171717);
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:5px 6px 12px rgba(0,0,0,.48),-3px -3px 9px rgba(255,255,255,.12),inset 1px 1px 4px rgba(255,255,255,.12);
+}
+.theme-switch:hover .theme-knob{
+  box-shadow:0 0 0 4px rgba(229,9,20,.10),5px 6px 14px rgba(0,0,0,.48),-3px -3px 9px rgba(255,255,255,.15),0 0 17px rgba(229,9,20,.32);
+}
+body.light-theme .theme-switch{
+  background:linear-gradient(145deg,#eeeeee,#cfcfcf);
+  border-color:rgba(255,255,255,.8);
+  box-shadow:8px 9px 20px rgba(0,0,0,.18),-6px -6px 16px rgba(255,255,255,.9),inset 2px 2px 7px rgba(0,0,0,.07);
+}
+body.light-theme .theme-switch:hover{
+  box-shadow:10px 13px 24px rgba(0,0,0,.2),-6px -6px 18px rgba(255,255,255,.95),0 0 24px rgba(255,110,145,.24);
+}
+body.light-theme .theme-switch .theme-knob{
+  background:linear-gradient(145deg,#fff,#e4e4e4);
+  border-color:rgba(255,255,255,.95);
+  box-shadow:5px 6px 12px rgba(0,0,0,.16),-3px -3px 9px rgba(255,255,255,.95),inset 1px 1px 4px rgba(0,0,0,.04);
+}
+body.light-theme .theme-switch:hover .theme-knob{
+  box-shadow:0 0 0 4px rgba(255,125,155,.12),5px 6px 14px rgba(0,0,0,.16),-3px -3px 9px rgba(255,255,255,.95),0 0 17px rgba(255,125,155,.35);
+}
+/* Matching soft lift and neon edge when the visitor counter is hovered */
+.visitor-counter{
+  position:relative;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s ease,box-shadow .35s ease,background .35s ease;
+  box-shadow:5px 6px 16px rgba(0,0,0,.22),inset 1px 1px 4px rgba(255,255,255,.045);
+}
+.visitor-counter:hover{
+  transform:translateY(-3px);
+  border-color:rgba(255,75,85,.78);
+  background:rgba(100,0,14,.38);
+  box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 22px rgba(229,9,20,.28),inset 1px 1px 7px rgba(255,100,110,.09);
+}
+body.light-theme .visitor-counter{
+  background:rgba(255,255,255,.72);
+  border-color:rgba(190,20,30,.28);
+  box-shadow:5px 6px 16px rgba(0,0,0,.08),-3px -3px 10px rgba(255,255,255,.8);
+}
+body.light-theme .visitor-counter:hover{
+  background:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.1),0 0 20px rgba(229,9,20,.18);
+}
+@media(prefers-reduced-motion:reduce){.theme-switch,.theme-knob,.visitor-counter{transition:none!important}}
+
 </style>
 </head>
 <body class="page-enter">
