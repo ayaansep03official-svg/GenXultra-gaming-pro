@@ -216,33 +216,6 @@
     #back-to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border:1px solid rgba(255,70,70,.5);border-radius:14px;background:rgba(20,20,20,.9);color:#fff;font-size:1.25rem;cursor:pointer;z-index:30;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s;backdrop-filter:blur(10px)}
     #back-to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
     #back-to-top:hover{background:#e50914;box-shadow:0 0 25px rgba(229,9,20,.4)}
-    /* Cinematic welcome screen that slides away to reveal the website */
-    #page-loader{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,rgba(115,0,12,.38),transparent 38%),#050505;z-index:2000;transform:translateY(0);opacity:1;will-change:transform,opacity;transition:transform 1.05s cubic-bezier(.76,0,.24,1),opacity .45s ease}
-    #page-loader.is-leaving{transform:translateX(105%);opacity:0;pointer-events:none}
-    #page-loader.is-hidden{display:none}
-    #page-loader:before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 70px,rgba(255,35,45,.04) 71px 72px);animation:introSweep 9s linear infinite}
-    
-    .intro-core{position:relative;z-index:1;width:min(680px,90vw);text-align:center;padding:35px 18px}
-    .intro-orbit{position:absolute;left:50%;top:50%;width:260px;height:260px;border:1px solid rgba(255,55,65,.23);border-radius:50%;transform:translate(-50%,-55%);box-shadow:0 0 65px rgba(229,9,20,.15),inset 0 0 45px rgba(229,9,20,.08);animation:orbitIn 1.1s cubic-bezier(.16,1,.3,1) both,introOrbit 8s linear 1.1s infinite}
-    .intro-orbit:before,.intro-orbit:after{content:"";position:absolute;inset:18px;border:1px solid rgba(255,85,85,.25);border-radius:50%;transform:rotateX(68deg) rotate(-24deg)}
-    .intro-orbit:after{inset:38px;transform:rotateX(68deg) rotate(35deg);border-color:rgba(255,255,255,.14)}
-    .intro-kicker{position:relative;color:#ff646b;font-size:.72rem;font-weight:900;letter-spacing:6px;text-transform:uppercase;opacity:0;animation:introRise .7s .2s ease forwards}
-    .loader-mark{position:relative;margin:18px 0 10px;font-weight:1000;letter-spacing:clamp(2px,.8vw,7px);font-size:clamp(2rem,8vw,5rem);line-height:1.08;text-shadow:0 0 32px rgba(229,9,20,.4);opacity:0;animation:introLogo .9s .42s cubic-bezier(.16,1,.3,1) forwards}
-    .loader-mark span{display:block;color:#ff303b}
-    .intro-tagline{position:relative;color:#c6baba;font-size:.72rem;letter-spacing:3px;text-transform:uppercase;opacity:0;animation:introRise .7s .85s ease forwards}
-    .loader-line{position:relative;width:min(270px,65vw);height:3px;background:#292020;margin:28px auto 0;overflow:hidden;border-radius:9px;box-shadow:0 0 16px rgba(229,9,20,.15)}
-    .loader-line:after{content:"";display:block;width:38%;height:100%;background:linear-gradient(90deg,transparent,#ff303b,#fff,#e50914);box-shadow:0 0 12px #e50914;animation:loaderSlide 1.1s ease-in-out infinite}
-    .intro-status{margin-top:12px;color:#817575;font-size:.62rem;letter-spacing:3px;text-transform:uppercase;animation:statusBlink 1s ease-in-out infinite alternate}
-    @keyframes introRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes introLogo{0%{opacity:0;transform:translateY(22px) scale(.84);filter:blur(10px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes orbitIn{from{opacity:0;transform:translate(-50%,-55%) scale(.35)}to{opacity:1;transform:translate(-50%,-55%) scale(1)}}
-    @keyframes introOrbit{to{rotate:360deg}}
-    @keyframes introSweep{to{transform:translateX(12%) translateY(-8%)}}
-    @keyframes statusBlink{to{opacity:.42}}
-    @keyframes loaderSlide{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
-    @media(max-width:480px){.intro-orbit{width:205px;height:205px}.intro-kicker{letter-spacing:3px}.intro-tagline{letter-spacing:2px;font-size:.62rem}}
-    @media(prefers-reduced-motion:reduce){#page-loader:before,.intro-orbit,.loader-mark,.intro-kicker,.intro-tagline,.intro-status,.loader-line:after{animation:none!important}.loader-mark,.intro-kicker,.intro-tagline{opacity:1}#page-loader{transition-duration:.01ms!important}}
-    
 @media(hover:hover) and (pointer:fine){
       body{cursor:default}
       .btn,a,button{cursor:pointer}
@@ -303,7 +276,6 @@
 <body class="page-enter">
 <div id="gx-cursor" aria-hidden="true"></div><div id="gx-cursor-dot" aria-hidden="true"></div>
 <div id="cursor-aura" aria-hidden="true"></div>
-<div id="page-loader" role="status" aria-label="Welcome to GenXultra Gaming Pro"><div class="intro-core"><div class="intro-orbit" aria-hidden="true"></div><div class="intro-kicker">WELCOME TO THE ARENA</div><div class="loader-mark">GENXULTRA <span>GAMING PRO</span></div><div class="intro-tagline">Your game. Your world. Your moment.</div><div class="loader-line"></div><div class="intro-status">Get ready to play</div></div></div>
 <div id="scroll-progress" aria-hidden="true"></div>
 <canvas id="ambient-particles" aria-hidden="true"></canvas>
 <button id="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
@@ -393,26 +365,6 @@
       glassHeader.style.setProperty('--glass-y','0%');
     });
   }
-
-  // Reliable welcome-screen exit: start after the page is parsed, then hide after the slide finishes.
-  (() => {
-    const loader = document.getElementById('page-loader');
-    if (!loader) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const showDuration = reducedMotion ? 900 : 2800;
-    window.setTimeout(() => {
-      loader.classList.add('is-leaving');
-      const hideLoader = () => {
-        loader.classList.add('is-hidden');
-        loader.setAttribute('aria-hidden', 'true');
-      };
-      loader.addEventListener('transitionend', event => {
-        if (event.target === loader && event.propertyName === 'transform') hideLoader();
-      }, { once: true });
-      // Fallback for browsers that do not dispatch transitionend.
-      window.setTimeout(hideLoader, reducedMotion ? 80 : 1250);
-    }, showDuration);
-  })();
 
   const progress=document.getElementById('scroll-progress');
   const topButton=document.getElementById('back-to-top');
