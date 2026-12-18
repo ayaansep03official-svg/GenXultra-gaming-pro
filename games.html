@@ -38,6 +38,24 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#99
 @media(max-width:800px){.badge-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:420px){.badge-grid{grid-template-columns:1fr 1fr}.badge{padding:12px;min-height:165px}}
 
+
+/* GenXultra global neon glow enhancement */
+:root{--gx-glow:rgba(229,9,20,.28);--gx-glow-strong:rgba(229,9,20,.48)}
+header{box-shadow:0 12px 38px rgba(0,0,0,.4),0 0 18px var(--gx-glow),inset 0 0 18px rgba(229,9,20,.035)}
+header:hover{box-shadow:0 14px 42px rgba(0,0,0,.42),0 0 32px var(--gx-glow-strong),inset 0 0 22px rgba(229,9,20,.06)}
+.logo span,.brand span,.eyebrow{ text-shadow:0 0 12px rgba(255,55,65,.38)}
+.btn,.btn:not(.secondary),button:not(.ttt button):not(.choice):not(.memory button){box-shadow:0 7px 22px rgba(229,9,20,.24),0 0 14px rgba(229,9,20,.12)}
+.btn:hover,button:hover{box-shadow:0 9px 28px rgba(229,9,20,.38),0 0 22px rgba(229,9,20,.2)}
+.card,.game,.badge,.achievements,.video-panel,.cta,.hero-art,.box{box-shadow:0 12px 34px rgba(0,0,0,.22),0 0 18px rgba(229,9,20,.075)}
+.card:hover,.game:hover,.badge.unlocked{box-shadow:0 16px 40px rgba(0,0,0,.28),0 0 25px rgba(229,9,20,.2)}
+.visitor-counter,.theme-switch,.utility-btn{box-shadow:0 5px 18px rgba(229,9,20,.16),0 0 13px rgba(229,9,20,.1)}
+h1 span,.code{filter:drop-shadow(0 0 14px rgba(229,9,20,.24))}
+.video-box{box-shadow:0 0 18px rgba(229,9,20,.2),inset 0 0 22px rgba(229,9,20,.12)}
+#scroll-progress{box-shadow:0 0 15px #e50914,0 0 26px rgba(229,9,20,.5)}
+#back-to-top{box-shadow:0 0 16px rgba(229,9,20,.18)}
+.ttt button:focus-visible,.memory button:focus-visible,.choice:focus-visible{box-shadow:0 0 18px rgba(229,9,20,.38)}
+@media(prefers-reduced-motion:reduce){header,.card,.game,.btn,button{transition:none!important}}
+
 </style>
 </head>
 <body>
