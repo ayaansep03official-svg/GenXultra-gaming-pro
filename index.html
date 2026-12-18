@@ -80,6 +80,17 @@
 
 
 
+
+    /* Extra premium visuals: cursor aura, page fade and hero depth */
+    #cursor-aura{position:fixed;left:0;top:0;width:280px;height:280px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(229,9,20,.105),rgba(229,9,20,.035) 38%,transparent 70%);transform:translate(-50%,-50%);opacity:0;transition:opacity .25s;will-change:transform}
+    body.cursor-active #cursor-aura{opacity:1}
+    body.page-enter{animation:pageEnter .45s ease both}
+    body.page-leave{opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease}
+    @keyframes pageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .hero-art{transition:transform .25s ease,box-shadow .3s ease;will-change:transform}
+    .hero-art:hover{box-shadow:0 30px 90px rgba(229,9,20,.2),inset 0 0 40px rgba(229,9,20,.1)}
+    @media(hover:none),(prefers-reduced-motion:reduce){#cursor-aura{display:none!important}}
+
     /* Theme controls, searchable cards and polished utility controls */
     .utility-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:1rem;cursor:pointer;transition:transform .25s,background .25s,border-color .25s}
     .utility-btn:hover{transform:translateY(-3px) rotate(-5deg);background:rgba(229,9,20,.16);border-color:rgba(255,70,70,.5)}
@@ -199,8 +210,8 @@
     @media(max-width:560px){.links{display:none;position:absolute;top:72px;left:0;right:0;background:#111111;padding:20px 5%;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.nav-cta{display:none}.grid{grid-template-columns:1fr}h1{letter-spacing:-2px}.hero{min-height:auto}}
   </style>
 </head>
-<body>
-
+<body class="page-enter">
+<div id="cursor-aura" aria-hidden="true"></div>
 <div id="page-loader" aria-label="Loading GenXultra Gaming Pro"><div><div class="loader-mark">GENXULTRA <span>GAMING PRO</span></div><div class="loader-line"></div></div></div>
 <div id="scroll-progress" aria-hidden="true"></div>
 <canvas id="ambient-particles" aria-hidden="true"></canvas>
@@ -240,6 +251,36 @@
 <footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
 <script>
   document.getElementById('year').textContent=new Date().getFullYear();
+
+  // Cursor aura and gentle 3D hero movement on desktop only.
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const aura=document.getElementById('cursor-aura');
+    document.addEventListener('pointermove',e=>{
+      aura.style.left=e.clientX+'px';aura.style.top=e.clientY+'px';
+      document.body.classList.add('cursor-active');
+    },{passive:true});
+    document.addEventListener('pointerleave',()=>document.body.classList.remove('cursor-active'));
+    const art=document.querySelector('.hero-art');
+    if(art){
+      art.addEventListener('pointermove',e=>{
+        const r=art.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        art.style.transform='perspective(900px) rotateX('+(-y*4)+'deg) rotateY('+(x*5)+'deg) translateY(-4px)';
+      });
+      art.addEventListener('pointerleave',()=>{art.style.transform=''});
+    }
+  }
+  // Fade between local HTML pages; hash navigation stays instant and accessible.
+  document.querySelectorAll('a[href]').forEach(link=>{
+    const url=new URL(link.href,location.href);
+    if(url.origin===location.origin && url.pathname!==location.pathname && !link.target && !link.hasAttribute('download')){
+      link.addEventListener('click',event=>{
+        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        event.preventDefault();document.body.classList.add('page-leave');
+        setTimeout(()=>location.href=url.href,210);
+      });
+    }
+  });
+
 
   // Premium page polish
   const loader=document.getElementById('page-loader');
