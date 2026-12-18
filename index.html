@@ -235,6 +235,42 @@
 
     @media(max-width:800px){.hero{grid-template-columns:1fr;padding:58px 0}.hero-art{min-height:300px}.grid{grid-template-columns:1fr 1fr}.video-panel{grid-template-columns:1fr}}
     @media(max-width:560px){.links{display:none;position:absolute;top:72px;left:0;right:0;background:#111111;padding:20px 5%;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.nav-cta{display:none}.grid{grid-template-columns:1fr}h1{letter-spacing:-2px}.hero{min-height:auto}}
+
+    /* iPhone-inspired liquid glass header: glossy hover and scroll states */
+    header{
+      --glass-x:50%;--glass-y:0%;
+      position:sticky;
+      background:rgba(28,28,34,.42);
+      -webkit-backdrop-filter:blur(28px) saturate(185%);
+      backdrop-filter:blur(28px) saturate(185%);
+      border:1px solid rgba(255,255,255,.2);
+      box-shadow:0 10px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18);
+      overflow:hidden;
+      transition:background .45s ease,border-color .45s ease,box-shadow .45s ease,transform .45s ease;
+    }
+    header::before{
+      content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+      background:radial-gradient(230px circle at var(--glass-x) var(--glass-y),rgba(255,255,255,.2),transparent 72%),
+                 linear-gradient(135deg,rgba(255,255,255,.12),transparent 38%,rgba(255,255,255,.035) 72%,rgba(255,255,255,.1));
+      opacity:.55;transition:opacity .4s ease;
+    }
+    header>.wrap{position:relative;z-index:1}
+    header:hover,header.scrolled{
+      background:rgba(24,24,31,.58);
+      border-color:rgba(255,255,255,.32);
+      box-shadow:0 16px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25),0 0 24px rgba(229,9,20,.09);
+    }
+    header:hover::before{opacity:1}
+    header.scrolled{transform:translateY(-2px)}
+    header.scrolled nav{height:64px}
+    body.light-theme header{background:rgba(255,255,255,.48);border-color:rgba(255,255,255,.7);box-shadow:0 10px 34px rgba(35,35,50,.12),inset 0 1px 0 rgba(255,255,255,.8)}
+    body.light-theme header:hover,body.light-theme header.scrolled{background:rgba(255,255,255,.68);border-color:rgba(255,255,255,.9);box-shadow:0 16px 44px rgba(35,35,50,.16),inset 0 1px 0 #fff}
+    @media(max-width:560px){header.scrolled nav{height:64px}}
+    @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+      header{background:rgba(22,22,27,.94)}
+      body.light-theme header{background:rgba(255,255,255,.94)}
+    }
+    @media(prefers-reduced-motion:reduce){header,header::before,header nav{transition:none!important}}
   </style>
 </head>
 <body class="page-enter">
@@ -312,6 +348,23 @@
     }
   });
 
+
+  // Liquid-glass header reacts gently to pointer position and page scroll.
+  const glassHeader=document.querySelector('header');
+  const updateGlassHeader=()=>glassHeader.classList.toggle('scrolled',window.scrollY>28);
+  window.addEventListener('scroll',updateGlassHeader,{passive:true});
+  updateGlassHeader();
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+    glassHeader.addEventListener('pointermove',event=>{
+      const rect=glassHeader.getBoundingClientRect();
+      glassHeader.style.setProperty('--glass-x',(event.clientX-rect.left)+'px');
+      glassHeader.style.setProperty('--glass-y',(event.clientY-rect.top)+'px');
+    });
+    glassHeader.addEventListener('pointerleave',()=>{
+      glassHeader.style.setProperty('--glass-x','50%');
+      glassHeader.style.setProperty('--glass-y','0%');
+    });
+  }
 
   // Premium page polish
   const loader=document.getElementById('page-loader');
