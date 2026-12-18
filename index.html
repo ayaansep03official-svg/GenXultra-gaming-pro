@@ -108,15 +108,35 @@
     body.light-theme .float-tag{background:rgba(255,255,255,.92);color:#222}
     body.light-theme .game-tools input{background:#fff}
     body.light-theme #back-to-top{background:rgba(255,255,255,.92);color:#171717}
-    .theme-switch{position:relative;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(255,75,75,.42);border-radius:16px;background:linear-gradient(145deg,rgba(229,9,20,.2),rgba(255,255,255,.035));color:var(--text);cursor:pointer;box-shadow:0 5px 18px rgba(229,9,20,.13),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,box-shadow .3s;overflow:hidden}
-    .theme-switch:before{content:"";position:absolute;inset:3px;border-radius:12px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.15),transparent 65%);pointer-events:none}
-    .theme-switch:hover{transform:translateY(-3px) rotate(6deg);border-color:#ff6666;box-shadow:0 8px 25px rgba(229,9,20,.28),0 0 0 4px rgba(229,9,20,.08)}
-    .theme-switch:active{transform:scale(.92)}
-    .theme-icon{position:relative;font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 5px rgba(255,180,60,.3));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-    .theme-switch:hover .theme-icon{transform:rotate(22deg) scale(1.12)}
-    body.light-theme .theme-switch{background:linear-gradient(145deg,#fff,#ffe9e9);border-color:rgba(190,20,30,.3);box-shadow:0 5px 18px rgba(0,0,0,.09)}
-    body.light-theme .theme-icon{filter:drop-shadow(0 2px 5px rgba(30,30,80,.2))}
-    @media(max-width:800px){.theme-switch{width:42px;height:42px;flex-basis:42px;border-radius:14px}}
+    /* Animated day/night sky switch */
+    body,header,.card,.video-panel,.cta,.hero-art,footer{transition:background-color .65s ease,color .55s ease,border-color .55s ease,box-shadow .55s ease}
+    .theme-switch{position:relative;width:92px;height:46px;flex:0 0 92px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:30px;overflow:hidden;isolation:isolate;cursor:pointer;background:#172554;box-shadow:0 5px 20px rgba(0,0,0,.25),inset 0 2px 5px rgba(0,0,0,.2);transition:transform .3s ease,box-shadow .4s ease}
+    .theme-switch:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,0,0,.3),0 0 16px rgba(90,150,255,.2)}
+    .theme-switch:active{transform:scale(.96)}
+    .theme-switch:focus-visible{outline:3px solid #ffb84d;outline-offset:4px}
+    .sky-layer{position:absolute;inset:0;border-radius:inherit;transition:opacity .65s ease}
+    .sky-day{background:linear-gradient(110deg,#7dd3fc,#38bdf8 65%,#0ea5e9);opacity:0}
+    .sky-night{background:linear-gradient(110deg,#080d25,#1e1b4b 65%,#312e81);opacity:1}
+    .sky-orb{position:absolute;z-index:3;left:4px;top:4px;width:36px;height:36px;border-radius:50%;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+    .orb-sun,.orb-moon{position:absolute;inset:0;border-radius:50%;transition:opacity .45s ease,transform .65s cubic-bezier(.22,1,.36,1)}
+    .orb-sun{background:radial-gradient(circle at 35% 30%,#fff7c2,#facc15 58%,#f59e0b);box-shadow:0 0 12px 3px rgba(250,204,21,.45);opacity:0;transform:rotate(-80deg) scale(.55)}
+    .orb-moon{background:radial-gradient(circle at 35% 30%,#fff,#cbd5e1 72%,#94a3b8);box-shadow:0 0 13px 3px rgba(226,232,240,.32);opacity:1;transform:rotate(0) scale(1)}
+    .orb-moon i{position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(100,116,139,.35);left:9px;top:9px}
+    .orb-moon i:nth-child(2){width:5px;height:5px;left:22px;top:20px}.orb-moon i:nth-child(3){width:4px;height:4px;left:14px;top:25px}
+    .sky-cloud{position:absolute;z-index:2;width:18px;height:8px;border-radius:10px;background:rgba(255,255,255,.9);opacity:0;transition:opacity .4s ease,transform .65s ease}
+    .sky-cloud:before,.sky-cloud:after{content:"";position:absolute;bottom:2px;border-radius:50%;background:inherit}
+    .sky-cloud:before{width:10px;height:10px;left:3px}.sky-cloud:after{width:8px;height:8px;left:10px}
+    .cloud-a{right:12px;top:13px}.cloud-b{right:29px;bottom:9px;transform:scale(.7)}
+    .sky-star{position:absolute;z-index:2;color:#fff;font-size:10px;opacity:1;transition:opacity .35s ease,transform .6s ease}
+    .star-a{right:14px;top:7px}.star-b{right:31px;bottom:7px;font-size:8px}.star-c{right:48px;top:13px;font-size:16px}
+    body.light-theme .sky-day{opacity:1}body.light-theme .sky-night{opacity:0}
+    body.light-theme .sky-orb{transform:translateX(46px)}
+    body.light-theme .orb-sun{opacity:1;transform:rotate(0) scale(1)}
+    body.light-theme .orb-moon{opacity:0;transform:rotate(80deg) scale(.55)}
+    body.light-theme .sky-cloud{opacity:1}
+    body.light-theme .sky-star{opacity:0;transform:translateY(-5px) scale(.5)}
+    @media(max-width:800px){.theme-switch{width:82px;height:42px;flex-basis:82px}.sky-orb{width:32px;height:32px}.sky-orb{top:4px}.theme-switch{height:40px}body.light-theme .sky-orb{transform:translateX(42px)}}
+    @media(prefers-reduced-motion:reduce){.theme-switch,.sky-layer,.sky-orb,.orb-sun,.orb-moon,.sky-cloud,.sky-star{transition:none!important}}
 
     /* Smooth premium navigation motion */
     .links{align-items:center;gap:8px}
@@ -230,7 +250,12 @@
   <div class="links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#videos">Videos</a><a href="#about">About</a></div>
   <a class="btn nav-cta" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe ↗</a>
   <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
-<button class="theme-switch" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme"><span class="theme-icon">☀️</span></button>
+<button class="theme-switch" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light theme" title="Switch theme">
+  <span class="sky-layer sky-day"></span><span class="sky-layer sky-night"></span>
+  <span class="sky-cloud cloud-a"></span><span class="sky-cloud cloud-b"></span>
+  <span class="sky-star star-a">✦</span><span class="sky-star star-b">✦</span><span class="sky-star star-c">·</span>
+  <span class="sky-orb"><span class="orb-sun"></span><span class="orb-moon"><i></i><i></i><i></i></span></span>
+</button>
 </nav></div></header>
 <main>
   <div class="wrap"><section class="hero" id="home">
@@ -409,7 +434,7 @@
   const themeToggle=document.getElementById('theme-toggle');
   const savedTheme=localStorage.getItem('gx-theme');
   if(savedTheme==='light')document.body.classList.add('light-theme');
-  const syncThemeButton=()=>{const light=document.body.classList.contains('light-theme');themeToggle.querySelector('.theme-icon').textContent=light?'🌙':'☀️';themeToggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');themeToggle.title=light?'Switch to dark theme':'Switch to light theme'};
+  const syncThemeButton=()=>{const light=document.body.classList.contains('light-theme');themeToggle.setAttribute('aria-checked',String(light));themeToggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');themeToggle.title=light?'Night mode':'Day mode'};
   syncThemeButton();
   themeToggle.addEventListener('click',()=>{
     document.body.classList.toggle('light-theme');
