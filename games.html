@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909"><title>Mini Games | GenXultra Gaming Pro</title>
+<style>
+:root{--bg:#090909;--panel:#171717;--text:#f7f7f7;--muted:#aaa;--red:#e50914;--line:rgba(255,60,60,.22)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(229,9,20,.2),transparent 45%),var(--bg);color:var(--text);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
+.wrap{width:min(1050px,92%);margin:auto}header{position:sticky;top:10px;margin:10px auto;width:min(1100px,94%);z-index:5;border:1px solid var(--line);border-radius:18px;background:rgba(20,20,20,.88);backdrop-filter:blur(15px)}nav{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}.brand{font-weight:900}.brand span{color:#ff4545}a{color:inherit;text-decoration:none}.btn,button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(110deg,#e50914,#990008);color:white;font-weight:800;cursor:pointer;transition:.2s}.btn:hover,button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.hero{text-align:center;padding:58px 0 25px}.eyebrow{color:#ff5757;text-transform:uppercase;letter-spacing:3px;font-size:.75rem;font-weight:800}h1{font-size:clamp(2.4rem,7vw,4.7rem);line-height:1.05;margin:12px 0}.hero p,.muted{color:var(--muted)}
+.game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;padding:20px 0 70px}.game{background:linear-gradient(145deg,#202020,#131313);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 15px 40px rgba(0,0,0,.22)}.game h2{margin:0 0 5px}.game p{color:var(--muted);margin:0 0 16px}.game-area{min-height:210px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:#0e0e0e;padding:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ttt{display:grid;grid-template-columns:repeat(3,66px);gap:7px}.ttt button{height:66px;padding:0;font-size:1.7rem;background:#242424;border:1px solid var(--line)}.ttt button:hover{background:#3a1719}
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.choice{font-size:1.5rem;min-width:65px;background:#242424;border:1px solid var(--line)}
+.memory{display:grid;grid-template-columns:repeat(4,52px);gap:7px}.memory button{height:52px;padding:0;font-size:1.25rem;background:#252525}
+#snake{background:#050505;border:1px solid var(--line);border-radius:10px;max-width:100%;touch-action:pan-y}
+.score{font-weight:800;color:#ff7777;min-height:1.5em}.hint{font-size:.82rem;color:#999;text-align:center}
+footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#999}
+@media(max-width:700px){.game-grid{grid-template-columns:1fr}.game{padding:17px}.hero{padding-top:42px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html">GENXULTRA <span>GAMING PRO</span></a><a class="btn" href="index.html">← Back to Home</a></nav></header>
+<main class="wrap"><section class="hero"><div class="eyebrow">Take a break. Play a game.</div><h1>MINI <span style="color:#ff4545">GAME ZONE</span></h1><p>Four quick browser games. Your scores stay on this device.</p></section>
+<div class="game-grid">
+<section class="game"><h2>❎ Tic Tac Toe</h2><p>Play against a friend on the same screen.</p><div class="game-area"><div class="ttt" id="ttt"></div><div class="score" id="ttt-status">X's turn</div><button id="ttt-reset">Restart</button></div></section>
+<section class="game"><h2>✊ Rock Paper Scissors</h2><p>Can you beat the computer?</p><div class="game-area"><div class="choices"><button class="choice" data-pick="Rock">✊</button><button class="choice" data-pick="Paper">✋</button><button class="choice" data-pick="Scissors">✌️</button></div><div class="score" id="rps-result">Choose your move!</div><div class="hint" id="rps-score">Wins 0 · Losses 0 · Draws 0</div></div></section>
+<section class="game"><h2>🧠 Memory Match</h2><p>Find all matching pairs.</p><div class="game-area"><div class="memory" id="memory"></div><div class="score" id="memory-status">Moves: 0</div><button id="memory-reset">Shuffle & Restart</button></div></section>
+<section class="game"><h2>🐍 Snake</h2><p>Use arrow keys or WASD. Eat the red dot!</p><div class="game-area"><canvas id="snake" width="300" height="300" aria-label="Snake game"></canvas><div class="score" id="snake-score">Score: 0</div><div class="choices"><button id="snake-start">Start / Restart</button><button id="snake-pause">Pause</button></div><div class="hint">On mobile, use the arrow buttons below.</div><div class="choices"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div></div></section>
+</div></main><footer>© <span id="year"></span> GenXultra Gaming Pro · Have fun and play fair!</footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+// Tic Tac Toe
+const ttt=document.getElementById('ttt'),status=document.getElementById('ttt-status');let board=Array(9).fill(''),turn='X',finished=false;
+function drawTTT(){ttt.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','Square '+(i+1)+' '+(v||'empty'));b.onclick=()=>{if(board[i]||finished)return;board[i]=turn;const win=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(n=>board[n]===turn));if(win){finished=true;status.textContent=turn+' wins!'}else if(board.every(Boolean)){finished=true;status.textContent='It is a draw!'}else{turn=turn==='X'?'O':'X';status.textContent=turn+"'s turn"}drawTTT()};ttt.appendChild(b)})}
+function resetTTT(){board=Array(9).fill('');turn='X';finished=false;status.textContent="X's turn";drawTTT()}document.getElementById('ttt-reset').onclick=resetTTT;resetTTT();
+// Rock Paper Scissors
+let rps={w:0,l:0,d:0};document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const p=b.dataset.pick,c=['Rock','Paper','Scissors'][Math.floor(Math.random()*3)];let out=p===c?'Draw!':((p==='Rock'&&c==='Scissors')||(p==='Paper'&&c==='Rock')||(p==='Scissors'&&c==='Paper'))?'You win!':'Computer wins!';if(out==='You win!')rps.w++;else if(out==='Draw!')rps.d++;else rps.l++;document.getElementById('rps-result').textContent='You: '+p+' · CPU: '+c+' — '+out;document.getElementById('rps-score').textContent='Wins '+rps.w+' · Losses '+rps.l+' · Draws '+rps.d});
+// Memory Match
+const symbols=['🎮','👾','🚀','🏆','⚡','🔥','🎯','💎'];let first=null,lock=false,moves=0,matched=0;
+function setupMemory(){const deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;matched=0;document.getElementById('memory-status').textContent='Moves: 0';const root=document.getElementById('memory');root.innerHTML='';deck.forEach((sym,i)=>{const b=document.createElement('button');b.textContent='?';b.dataset.sym=sym;b.dataset.index=i;b.onclick=()=>{if(lock||b.disabled||b===first)return;b.textContent=sym;if(!first){first=b;return}moves++;document.getElementById('memory-status').textContent='Moves: '+moves;if(first.dataset.sym===sym){first.disabled=true;b.disabled=true;matched+=2;first=null;if(matched===16)document.getElementById('memory-status').textContent='Completed in '+moves+' moves!'}else{lock=true;const prev=first;first=null;setTimeout(()=>{prev.textContent='?';b.textContent='?';lock=false},750)}};root.appendChild(b)})}document.getElementById('memory-reset').onclick=setupMemory;setupMemory();
+// Snake
+const canvas=document.getElementById('snake'),ctx=canvas.getContext('2d'),cell=15,tiles=20;let snake,dir,next,food,score,timer,paused=true;
+function placeFood(){do{food={x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
+function initSnake(){clearInterval(timer);snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};next=dir;score=0;paused=false;placeFood();document.getElementById('snake-score').textContent='Score: 0';timer=setInterval(stepSnake,125);paintSnake()}
+function paintSnake(){ctx.fillStyle='#050505';ctx.fillRect(0,0,300,300);ctx.fillStyle='#e50914';ctx.fillRect(food.x*cell,food.y*cell,cell-2,cell-2);snake.forEach((p,i)=>{ctx.fillStyle=i?'#a92a30':'#ff656b';ctx.fillRect(p.x*cell+1,p.y*cell+1,cell-3,cell-3)})}
+function stepSnake(){if(paused)return;dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=tiles||head.y>=tiles||snake.some(p=>p.x===head.x&&p.y===head.y)){clearInterval(timer);paused=true;document.getElementById('snake-score').textContent='Game over · Score: '+score;return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;document.getElementById('snake-score').textContent='Score: '+score;placeFood()}else snake.pop();paintSnake()}
+function changeDir(d){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const n=dirs[d];if(n&&!(n.x===-dir.x&&n.y===-dir.y))next=n}
+document.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){e.preventDefault();changeDir(map[e.key])}});document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>changeDir(b.dataset.dir));document.getElementById('snake-start').onclick=initSnake;document.getElementById('snake-pause').onclick=()=>{if(!snake)return;paused=!paused;document.getElementById('snake-pause').textContent=paused?'Resume':'Pause'};paintSnake();
+</script></body></html>
