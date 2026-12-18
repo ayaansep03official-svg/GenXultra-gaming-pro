@@ -108,7 +108,15 @@
     body.light-theme .float-tag{background:rgba(255,255,255,.92);color:#222}
     body.light-theme .game-tools input{background:#fff}
     body.light-theme #back-to-top{background:rgba(255,255,255,.92);color:#171717}
-    @media(max-width:800px){.utility-btn{width:36px;height:36px}}
+    .theme-switch{position:relative;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(255,75,75,.42);border-radius:16px;background:linear-gradient(145deg,rgba(229,9,20,.2),rgba(255,255,255,.035));color:var(--text);cursor:pointer;box-shadow:0 5px 18px rgba(229,9,20,.13),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,box-shadow .3s;overflow:hidden}
+    .theme-switch:before{content:"";position:absolute;inset:3px;border-radius:12px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.15),transparent 65%);pointer-events:none}
+    .theme-switch:hover{transform:translateY(-3px) rotate(6deg);border-color:#ff6666;box-shadow:0 8px 25px rgba(229,9,20,.28),0 0 0 4px rgba(229,9,20,.08)}
+    .theme-switch:active{transform:scale(.92)}
+    .theme-icon{position:relative;font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 5px rgba(255,180,60,.3));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+    .theme-switch:hover .theme-icon{transform:rotate(22deg) scale(1.12)}
+    body.light-theme .theme-switch{background:linear-gradient(145deg,#fff,#ffe9e9);border-color:rgba(190,20,30,.3);box-shadow:0 5px 18px rgba(0,0,0,.09)}
+    body.light-theme .theme-icon{filter:drop-shadow(0 2px 5px rgba(30,30,80,.2))}
+    @media(max-width:800px){.theme-switch{width:42px;height:42px;flex-basis:42px;border-radius:14px}}
 
     /* Smooth premium navigation motion */
     .links{align-items:center;gap:8px}
@@ -222,7 +230,7 @@
   <div class="links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#videos">Videos</a><a href="#about">About</a></div>
   <a class="btn nav-cta" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe ↗</a>
   <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
-<button class="utility-btn" id="theme-toggle" type="button" aria-label="Toggle light theme" title="Toggle theme">☀️</button><button class="utility-btn" id="sound-toggle" type="button" aria-label="Toggle sound effects" aria-pressed="false" title="Sound effects">🔇</button>
+<button class="theme-switch" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme"><span class="theme-icon">☀️</span></button>
 </nav></div></header>
 <main>
   <div class="wrap"><section class="hero" id="home">
@@ -401,7 +409,7 @@
   const themeToggle=document.getElementById('theme-toggle');
   const savedTheme=localStorage.getItem('gx-theme');
   if(savedTheme==='light')document.body.classList.add('light-theme');
-  const syncThemeButton=()=>{themeToggle.textContent=document.body.classList.contains('light-theme')?'🌙':'☀️';themeToggle.setAttribute('aria-label',document.body.classList.contains('light-theme')?'Switch to dark theme':'Switch to light theme')};
+  const syncThemeButton=()=>{const light=document.body.classList.contains('light-theme');themeToggle.querySelector('.theme-icon').textContent=light?'🌙':'☀️';themeToggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');themeToggle.title=light?'Switch to dark theme':'Switch to light theme'};
   syncThemeButton();
   themeToggle.addEventListener('click',()=>{
     document.body.classList.toggle('light-theme');
@@ -409,26 +417,21 @@
     syncThemeButton();
   });
 
-  // Optional tiny UI sound; no audio plays until the visitor enables it.
-  const soundToggle=document.getElementById('sound-toggle');
-  let soundEnabled=localStorage.getItem('gx-sound')==='on';
-  let audioContext=null;
-  const syncSoundButton=()=>{soundToggle.textContent=soundEnabled?'🔊':'🔇';soundToggle.setAttribute('aria-pressed',String(soundEnabled))};
+  // Soft UI click sounds play automatically after the visitor's first interaction.
+  let uiAudioContext=null;
   const playUiSound=()=>{
-    if(!soundEnabled)return;
     try{
-      audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
-      const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-      osc.type='sine';osc.frequency.value=620;gain.gain.setValueAtTime(.035,audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.09);
-      osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.09);
+      uiAudioContext=uiAudioContext||new(window.AudioContext||window.webkitAudioContext)();
+      if(uiAudioContext.state==='suspended')uiAudioContext.resume();
+      const osc=uiAudioContext.createOscillator(),gain=uiAudioContext.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(560,uiAudioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(760,uiAudioContext.currentTime+.045);
+      gain.gain.setValueAtTime(.018,uiAudioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,uiAudioContext.currentTime+.075);
+      osc.connect(gain);gain.connect(uiAudioContext.destination);osc.start();osc.stop(uiAudioContext.currentTime+.075);
     }catch(e){}
   };
-  syncSoundButton();
-  soundToggle.addEventListener('click',()=>{
-    soundEnabled=!soundEnabled;localStorage.setItem('gx-sound',soundEnabled?'on':'off');syncSoundButton();playUiSound();
-  });
-  document.querySelectorAll('.btn').forEach(btn=>btn.addEventListener('click',playUiSound));
+  document.querySelectorAll('.btn,.theme-switch,.menu').forEach(control=>control.addEventListener('click',playUiSound));
 
   document.getElementById('menu').addEventListener('click',()=>document.getElementById('navlinks').classList.toggle('open'));
   document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
