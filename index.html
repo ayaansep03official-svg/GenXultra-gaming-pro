@@ -271,9 +271,19 @@
       body.light-theme header{background:rgba(255,255,255,.94)}
     }
     @media(prefers-reduced-motion:reduce){header,header::before,header nav{transition:none!important}}
+  
+    /* Custom gaming cursor: desktop only, with native cursor retained on touch devices. */
+    #gx-cursor,#gx-cursor-dot{position:fixed;left:0;top:0;pointer-events:none;z-index:3000;opacity:0;transform:translate(-50%,-50%);border-radius:50%}
+    #gx-cursor{width:34px;height:34px;border:1px solid rgba(255,95,95,.85);background:rgba(229,9,20,.08);box-shadow:0 0 18px rgba(229,9,20,.2);transition:width .18s,height .18s,background .18s,opacity .2s}
+    #gx-cursor-dot{width:5px;height:5px;background:#ff5b62;box-shadow:0 0 10px #e50914}
+    body.gx-cursor-on #gx-cursor,body.gx-cursor-on #gx-cursor-dot{opacity:1}
+    body.gx-cursor-hover #gx-cursor{width:48px;height:48px;background:rgba(229,9,20,.16)}
+    @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#gx-cursor,#gx-cursor-dot{display:none!important}}
+
   </style>
 </head>
 <body class="page-enter">
+<div id="gx-cursor" aria-hidden="true"></div><div id="gx-cursor-dot" aria-hidden="true"></div>
 <div id="cursor-aura" aria-hidden="true"></div>
 <div id="page-loader" aria-label="Loading GenXultra Gaming Pro"><div><div class="loader-mark">GENXULTRA <span>GAMING PRO</span></div><div class="loader-line"></div></div></div>
 <div id="scroll-progress" aria-hidden="true"></div>
@@ -511,5 +521,22 @@
 
   document.getElementById('menu').addEventListener('click',()=>document.getElementById('navlinks').classList.toggle('open'));
   document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
+
+  // Custom cursor follows the pointer without replacing native touch controls.
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const ring=document.getElementById('gx-cursor'),dot=document.getElementById('gx-cursor-dot');
+    let cx=0,cy=0,tx=0,ty=0,rafCursor=0;
+    document.addEventListener('pointermove',e=>{
+      tx=e.clientX;ty=e.clientY;dot.style.left=tx+'px';dot.style.top=ty+'px';
+      document.body.classList.add('gx-cursor-on');
+      if(!rafCursor){const follow=()=>{cx+=(tx-cx)*.22;cy+=(ty-cy)*.22;ring.style.left=cx+'px';ring.style.top=cy+'px';if(Math.abs(tx-cx)+Math.abs(ty-cy)>.2)rafCursor=requestAnimationFrame(follow);else rafCursor=0};rafCursor=requestAnimationFrame(follow)}
+    },{passive:true});
+    document.addEventListener('pointerleave',()=>document.body.classList.remove('gx-cursor-on'));
+    document.querySelectorAll('a,button,.card').forEach(el=>{
+      el.addEventListener('pointerenter',()=>document.body.classList.add('gx-cursor-hover'));
+      el.addEventListener('pointerleave',()=>document.body.classList.remove('gx-cursor-hover'));
+    });
+  }
+
 </script>
 </body></html>
