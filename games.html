@@ -17,6 +17,20 @@
 footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#999}
 @media(max-width:700px){.game-grid{grid-template-columns:1fr}.game{padding:17px}.hero{padding-top:42px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.achievements{margin:0 0 70px;padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(140deg,rgba(229,9,20,.12),rgba(255,255,255,.02))}
+.achievements h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:6px 0}
+.achievements>p{margin-bottom:20px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.badge{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:155px;padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(15,15,15,.72);transition:transform .25s,border-color .25s,box-shadow .25s}
+.badge>span{font-size:1.7rem;filter:grayscale(1);opacity:.55}
+.badge strong{font-size:.98rem}.badge small{color:var(--muted);line-height:1.35}
+.badge em{margin-top:auto;font-style:normal;font-size:.72rem;font-weight:800;color:#aaa}
+.badge.unlocked{border-color:rgba(255,95,95,.65);box-shadow:0 8px 24px rgba(229,9,20,.12)}
+.badge.unlocked>span{filter:none;opacity:1}.badge.unlocked em{color:#ff7777}
+@media(max-width:800px){.badge-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.badge-grid{grid-template-columns:1fr 1fr}.badge{padding:12px;min-height:165px}}
+
 </style>
 </head>
 <body>
@@ -27,24 +41,59 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#99
 <section class="game"><h2>✊ Rock Paper Scissors</h2><p>Can you beat the computer?</p><div class="game-area"><div class="choices"><button class="choice" data-pick="Rock">✊</button><button class="choice" data-pick="Paper">✋</button><button class="choice" data-pick="Scissors">✌️</button></div><div class="score" id="rps-result">Choose your move!</div><div class="hint" id="rps-score">Wins 0 · Losses 0 · Draws 0</div></div></section>
 <section class="game"><h2>🧠 Memory Match</h2><p>Find all matching pairs.</p><div class="game-area"><div class="memory" id="memory"></div><div class="score" id="memory-status">Moves: 0</div><button id="memory-reset">Shuffle & Restart</button></div></section>
 <section class="game"><h2>🐍 Snake</h2><p>Use arrow keys or WASD. Eat the red dot!</p><div class="game-area"><canvas id="snake" width="300" height="300" aria-label="Snake game"></canvas><div class="score" id="snake-score">Score: 0</div><div class="choices"><button id="snake-start">Start / Restart</button><button id="snake-pause">Pause</button></div><div class="hint">On mobile, use the arrow buttons below.</div><div class="choices"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div></div></section>
-</div></main><footer>© <span id="year"></span> GenXultra Gaming Pro · Have fun and play fair!</footer>
+</div>
+<section class="achievements" aria-labelledby="achievement-title">
+  <div class="eyebrow">Your gaming milestones</div>
+  <h2 id="achievement-title">🏆 Achievement Center</h2>
+  <p class="muted">Unlock badges by playing. Progress is saved only in this browser.</p>
+  <div class="badge-grid" id="achievement-grid">
+    <div class="badge" data-achievement="first-win"><span>🥇</span><strong>First Victory</strong><small>Win Tic Tac Toe or Rock Paper Scissors</small><em>Locked</em></div>
+    <div class="badge" data-achievement="memory-master"><span>🧠</span><strong>Memory Master</strong><small>Match every pair</small><em>Locked</em></div>
+    <div class="badge" data-achievement="snake-pro"><span>🐍</span><strong>Snake Pro</strong><small>Reach 50 points in Snake</small><em>Locked</em></div>
+    <div class="badge" data-achievement="game-explorer"><span>🎮</span><strong>Game Explorer</strong><small>Play all four mini-games</small><em>Locked</em></div>
+  </div>
+</section>
+</main><footer>© <span id="year"></span> GenXultra Gaming Pro · Have fun and play fair!</footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
+
+const achievementState=JSON.parse(localStorage.getItem('gx-achievements')||'{}');
+const playedGames=new Set(achievementState.played||[]);
+function unlockAchievement(id){
+  if(achievementState[id])return;
+  achievementState[id]=true;
+  localStorage.setItem('gx-achievements',JSON.stringify({...achievementState,played:[...playedGames]}));
+  renderAchievements();
+}
+function markPlayed(game){
+  playedGames.add(game);
+  localStorage.setItem('gx-achievements',JSON.stringify({...achievementState,played:[...playedGames]}));
+  if(playedGames.size>=4)unlockAchievement('game-explorer');
+}
+function renderAchievements(){
+  document.querySelectorAll('[data-achievement]').forEach(card=>{
+    const unlocked=!!achievementState[card.dataset.achievement];
+    card.classList.toggle('unlocked',unlocked);
+    card.querySelector('em').textContent=unlocked?'✓ Unlocked':'Locked';
+  });
+}
+renderAchievements();
+
 // Tic Tac Toe
 const ttt=document.getElementById('ttt'),status=document.getElementById('ttt-status');let board=Array(9).fill(''),turn='X',finished=false;
-function drawTTT(){ttt.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','Square '+(i+1)+' '+(v||'empty'));b.onclick=()=>{if(board[i]||finished)return;board[i]=turn;const win=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(n=>board[n]===turn));if(win){finished=true;status.textContent=turn+' wins!'}else if(board.every(Boolean)){finished=true;status.textContent='It is a draw!'}else{turn=turn==='X'?'O':'X';status.textContent=turn+"'s turn"}drawTTT()};ttt.appendChild(b)})}
+function drawTTT(){ttt.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','Square '+(i+1)+' '+(v||'empty'));b.onclick=()=>{if(board[i]||finished)return;markPlayed('ttt');board[i]=turn;const win=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(n=>board[n]===turn));if(win){finished=true;status.textContent=turn+' wins!';if(turn==='X')unlockAchievement('first-win')}else if(board.every(Boolean)){finished=true;status.textContent='It is a draw!'}else{turn=turn==='X'?'O':'X';status.textContent=turn+"'s turn"}drawTTT()};ttt.appendChild(b)})}
 function resetTTT(){board=Array(9).fill('');turn='X';finished=false;status.textContent="X's turn";drawTTT()}document.getElementById('ttt-reset').onclick=resetTTT;resetTTT();
 // Rock Paper Scissors
-let rps={w:0,l:0,d:0};document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const p=b.dataset.pick,c=['Rock','Paper','Scissors'][Math.floor(Math.random()*3)];let out=p===c?'Draw!':((p==='Rock'&&c==='Scissors')||(p==='Paper'&&c==='Rock')||(p==='Scissors'&&c==='Paper'))?'You win!':'Computer wins!';if(out==='You win!')rps.w++;else if(out==='Draw!')rps.d++;else rps.l++;document.getElementById('rps-result').textContent='You: '+p+' · CPU: '+c+' — '+out;document.getElementById('rps-score').textContent='Wins '+rps.w+' · Losses '+rps.l+' · Draws '+rps.d});
+let rps={w:0,l:0,d:0};document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{markPlayed('rps');const p=b.dataset.pick,c=['Rock','Paper','Scissors'][Math.floor(Math.random()*3)];let out=p===c?'Draw!':((p==='Rock'&&c==='Scissors')||(p==='Paper'&&c==='Rock')||(p==='Scissors'&&c==='Paper'))?'You win!':'Computer wins!';if(out==='You win!'){rps.w++;unlockAchievement('first-win')}else if(out==='Draw!')rps.d++;else rps.l++;document.getElementById('rps-result').textContent='You: '+p+' · CPU: '+c+' — '+out;document.getElementById('rps-score').textContent='Wins '+rps.w+' · Losses '+rps.l+' · Draws '+rps.d});
 // Memory Match
 const symbols=['🎮','👾','🚀','🏆','⚡','🔥','🎯','💎'];let first=null,lock=false,moves=0,matched=0;
-function setupMemory(){const deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;matched=0;document.getElementById('memory-status').textContent='Moves: 0';const root=document.getElementById('memory');root.innerHTML='';deck.forEach((sym,i)=>{const b=document.createElement('button');b.textContent='?';b.dataset.sym=sym;b.dataset.index=i;b.onclick=()=>{if(lock||b.disabled||b===first)return;b.textContent=sym;if(!first){first=b;return}moves++;document.getElementById('memory-status').textContent='Moves: '+moves;if(first.dataset.sym===sym){first.disabled=true;b.disabled=true;matched+=2;first=null;if(matched===16)document.getElementById('memory-status').textContent='Completed in '+moves+' moves!'}else{lock=true;const prev=first;first=null;setTimeout(()=>{prev.textContent='?';b.textContent='?';lock=false},750)}};root.appendChild(b)})}document.getElementById('memory-reset').onclick=setupMemory;setupMemory();
+function setupMemory(){markPlayed('memory');const deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;matched=0;document.getElementById('memory-status').textContent='Moves: 0';const root=document.getElementById('memory');root.innerHTML='';deck.forEach((sym,i)=>{const b=document.createElement('button');b.textContent='?';b.dataset.sym=sym;b.dataset.index=i;b.onclick=()=>{if(lock||b.disabled||b===first)return;b.textContent=sym;if(!first){first=b;return}moves++;document.getElementById('memory-status').textContent='Moves: '+moves;if(first.dataset.sym===sym){first.disabled=true;b.disabled=true;matched+=2;first=null;if(matched===16){document.getElementById('memory-status').textContent='Completed in '+moves+' moves!';unlockAchievement('memory-master')}}else{lock=true;const prev=first;first=null;setTimeout(()=>{prev.textContent='?';b.textContent='?';lock=false},750)}};root.appendChild(b)})}document.getElementById('memory-reset').onclick=setupMemory;setupMemory();
 // Snake
 const canvas=document.getElementById('snake'),ctx=canvas.getContext('2d'),cell=15,tiles=20;let snake,dir,next,food,score,timer,paused=true;
 function placeFood(){do{food={x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
-function initSnake(){clearInterval(timer);snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};next=dir;score=0;paused=false;placeFood();document.getElementById('snake-score').textContent='Score: 0';timer=setInterval(stepSnake,125);paintSnake()}
+function initSnake(){markPlayed('snake');clearInterval(timer);snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};next=dir;score=0;paused=false;placeFood();document.getElementById('snake-score').textContent='Score: 0';timer=setInterval(stepSnake,125);paintSnake()}
 function paintSnake(){ctx.fillStyle='#050505';ctx.fillRect(0,0,300,300);ctx.fillStyle='#e50914';ctx.fillRect(food.x*cell,food.y*cell,cell-2,cell-2);if(snake)snake.forEach((p,i)=>{ctx.fillStyle=i?'#a92a30':'#ff656b';ctx.fillRect(p.x*cell+1,p.y*cell+1,cell-3,cell-3)})}
-function stepSnake(){if(paused)return;dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=tiles||head.y>=tiles||snake.some(p=>p.x===head.x&&p.y===head.y)){clearInterval(timer);paused=true;document.getElementById('snake-score').textContent='Game over · Score: '+score;return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;document.getElementById('snake-score').textContent='Score: '+score;placeFood()}else snake.pop();paintSnake()}
+function stepSnake(){if(paused)return;dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=tiles||head.y>=tiles||snake.some(p=>p.x===head.x&&p.y===head.y)){clearInterval(timer);paused=true;document.getElementById('snake-score').textContent='Game over · Score: '+score;return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;if(score>=50)unlockAchievement('snake-pro');document.getElementById('snake-score').textContent='Score: '+score;placeFood()}else snake.pop();paintSnake()}
 function changeDir(d){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const n=dirs[d];if(n&&!(n.x===-dir.x&&n.y===-dir.y))next=n}
 document.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){e.preventDefault();changeDir(map[e.key])}});document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>changeDir(b.dataset.dir));document.getElementById('snake-start').onclick=initSnake;document.getElementById('snake-pause').onclick=()=>{if(!snake)return;paused=!paused;document.getElementById('snake-pause').textContent=paused?'Resume':'Pause'};paintSnake();
 </script></body></html>
