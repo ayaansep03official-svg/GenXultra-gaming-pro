@@ -47,7 +47,36 @@
     .cta h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:10px}.cta p{color:var(--muted);margin-bottom:24px}
     footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:.88rem}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
     .menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:9px;padding:8px 11px;font-size:1.1rem}
-    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:58px 0}.hero-art{min-height:300px}.grid{grid-template-columns:1fr 1fr}.video-panel{grid-template-columns:1fr}}
+
+    /* Gaming animations */
+    .hero>div:first-child{animation:slideIn .85s ease both}
+    .hero-art{animation:floatPanel 5s ease-in-out infinite}
+    .hero-art:before{animation:ringPulse 4s ease-in-out infinite}
+    .hero-art:after{animation:ringPulse 4s ease-in-out infinite reverse}
+    .controller{animation:controllerFloat 3s ease-in-out infinite}
+    .float-tag{animation:tagBob 3.5s ease-in-out infinite}
+    .tag-two{animation-delay:1s}
+    .btn{position:relative;overflow:hidden}
+    .btn:after{content:"";position:absolute;top:-50%;left:-80%;width:55%;height:200%;background:rgba(255,255,255,.2);transform:rotate(25deg);transition:left .6s}
+    .btn:hover:after{left:140%}
+    .card{position:relative;overflow:hidden}
+    .card:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,40,40,.09),transparent);transform:translateX(-120%);transition:transform .7s}
+    .card:hover:before{transform:translateX(120%)}
+    .icon{transition:transform .3s}
+    .card:hover .icon{transform:rotate(-8deg) scale(1.12)}
+    .video-box{animation:videoGlow 3s ease-in-out infinite alternate}
+    .cta{animation:ctaGlow 4s ease-in-out infinite alternate}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes floatPanel{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes controllerFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-13px) rotate(4deg)}}
+    @keyframes tagBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes ringPulse{0%,100%{transform:scale(.94);opacity:.45}50%{transform:scale(1.06);opacity:1}}
+    @keyframes videoGlow{from{box-shadow:0 0 8px rgba(229,9,20,.08)}to{box-shadow:0 0 28px rgba(229,9,20,.28)}}
+    @keyframes ctaGlow{from{box-shadow:0 0 0 rgba(229,9,20,0)}to{box-shadow:0 0 32px rgba(229,9,20,.14)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+\n    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:58px 0}.hero-art{min-height:300px}.grid{grid-template-columns:1fr 1fr}.video-panel{grid-template-columns:1fr}}
     @media(max-width:560px){.links{display:none;position:absolute;top:72px;left:0;right:0;background:#111111;padding:20px 5%;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.nav-cta{display:none}.grid{grid-template-columns:1fr}h1{letter-spacing:-2px}.hero{min-height:auto}}
   </style>
 </head>
@@ -83,6 +112,23 @@
 <footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
 <script>
   document.getElementById('year').textContent=new Date().getFullYear();
+  // Smooth reveal as sections enter the screen
+  const revealItems=document.querySelectorAll('section:not(.hero),.card,.video-panel,.cta');
+  revealItems.forEach(el=>el.classList.add('reveal'));
+  if('IntersectionObserver' in window){
+    const revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },{threshold:.12});
+    revealItems.forEach(el=>revealObserver.observe(el));
+  }else{
+    revealItems.forEach(el=>el.classList.add('visible'));
+  }
+
   document.getElementById('menu').addEventListener('click',()=>document.getElementById('navlinks').classList.toggle('open'));
   document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
 </script>
