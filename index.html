@@ -20,6 +20,8 @@
     .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 19px;border-radius:12px;background:linear-gradient(110deg,#e50914,#9f0008);font-weight:800;box-shadow:0 8px 28px rgba(229,9,20,.28);transition:.2s}
     .btn:hover{transform:translateY(-3px);filter:brightness(1.12)}
     .btn.secondary{background:transparent;border:1px solid var(--line);box-shadow:none}
+    .btn.subscribe-btn{background:rgba(92,0,12,.34);border:1px solid rgba(190,28,45,.58);color:#fff;box-shadow:0 6px 22px rgba(105,0,15,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .btn.subscribe-btn:hover{background:rgba(125,0,18,.52);border-color:rgba(235,55,70,.8);box-shadow:0 8px 26px rgba(150,0,20,.25);filter:none}
     .hero{min-height:650px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px;padding:75px 0}
     .eyebrow{color:var(--cyan);font-weight:800;text-transform:uppercase;letter-spacing:3px;font-size:.76rem}
     h1{font-size:clamp(3rem,7vw,5.7rem);line-height:.99;letter-spacing:-3px;margin:18px 0 22px}
@@ -283,7 +285,7 @@
 <header><div class="wrap"><nav>
   <a class="logo" href="#home">GENXULTRA<span> GAMING PRO</span></a>
   <div class="links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#videos">Videos</a><a href="#about">About</a></div>
-  <a class="btn nav-cta" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe ↗</a>
+  <a class="btn subscribe-btn nav-cta" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe ↗</a>
   <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
 <button class="theme-switch" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light theme" title="Switch theme">
   <span class="theme-scene night-scene"><span class="scene-moon"></span><span class="scene-stars">✦ · ✦</span><span class="land night-back"></span><span class="land night-front"></span></span>
@@ -313,7 +315,7 @@
     <div><div class="eyebrow">Don't miss the action</div><h2>Latest videos & gameplay</h2><p>Visit the YouTube channel to watch the latest uploads, explore the video library and catch the next adventure.</p><a class="btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Explore videos ↗</a></div>
   </div></div></section>
   <section id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">Who we are</div><h2>About GenXultra</h2></div><p class="about"><strong>GenXultra Gaming Pro</strong> is all about enjoying games, sharing entertaining gameplay and building a fun gaming community. Whether you're here for the action or just to have a good time, welcome aboard!</p></div></section>
-  <section><div class="wrap"><div class="cta"><div class="eyebrow">Join the community</div><h2>Ready to level up?</h2><p>Subscribe and be part of the GenXultra Gaming Pro journey.</p><a class="btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe on YouTube ↗</a></div></div></section>
+  <section><div class="wrap"><div class="cta"><div class="eyebrow">Join the community</div><h2>Ready to level up?</h2><p>Subscribe and be part of the GenXultra Gaming Pro journey.</p><a class="btn subscribe-btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe on YouTube ↗</a></div></div></section>
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
 <script>
