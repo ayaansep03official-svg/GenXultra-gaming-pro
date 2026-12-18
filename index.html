@@ -329,7 +329,10 @@
     if(!counter)return;
     const ua=navigator.userAgent||'';
     if(/bot|crawler|spider|headless|lighthouse|pagespeed/i.test(ua))return;
-    // Set this flag in the site owner's browser to exclude their own visits.
+    // Open the site once with ?counter=off to exclude this browser from the count.
+    const counterMode=new URLSearchParams(location.search).get('counter');
+    if(counterMode==='off')localStorage.setItem('gx-counter-exclude','1');
+    if(counterMode==='on')localStorage.removeItem('gx-counter-exclude');
     if(localStorage.getItem('gx-counter-exclude')==='1')return;
     try{
       let visitorId=localStorage.getItem('gx-gaming-visitor-id');
