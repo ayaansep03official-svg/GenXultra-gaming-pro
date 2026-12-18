@@ -76,11 +76,46 @@
     @keyframes videoGlow{from{box-shadow:0 0 8px rgba(229,9,20,.08)}to{box-shadow:0 0 28px rgba(229,9,20,.28)}}
     @keyframes ctaGlow{from{box-shadow:0 0 0 rgba(229,9,20,0)}to{box-shadow:0 0 32px rgba(229,9,20,.14)}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
-\n    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:58px 0}.hero-art{min-height:300px}.grid{grid-template-columns:1fr 1fr}.video-panel{grid-template-columns:1fr}}
+\n
+    /* Premium polish: progress bar, ambient particles, 3D cards and controls */
+    #scroll-progress{position:fixed;top:0;left:0;width:0;height:3px;background:linear-gradient(90deg,#e50914,#ff8a65);z-index:1000;box-shadow:0 0 12px #e50914}
+    #ambient-particles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.5}
+    .card,.video-panel,.cta,.hero-art{transform-style:preserve-3d}
+    .card{will-change:transform;transition:transform .18s ease,border-color .25s,box-shadow .25s}
+    .card:hover{box-shadow:0 18px 45px rgba(229,9,20,.16);border-color:rgba(255,70,70,.8)}
+    .hero-art{box-shadow:0 25px 80px rgba(229,9,20,.13),inset 0 0 35px rgba(229,9,20,.07)}
+    .card:focus-within,.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid #ff5757;outline-offset:4px}
+    #back-to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border:1px solid rgba(255,70,70,.5);border-radius:14px;background:rgba(20,20,20,.9);color:#fff;font-size:1.25rem;cursor:pointer;z-index:30;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s;backdrop-filter:blur(10px)}
+    #back-to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+    #back-to-top:hover{background:#e50914;box-shadow:0 0 25px rgba(229,9,20,.4)}
+    #page-loader{position:fixed;inset:0;background:#080808;display:grid;place-items:center;z-index:2000;transition:opacity .45s ease,visibility .45s ease}
+    #page-loader.done{opacity:0;visibility:hidden}
+    .loader-mark{font-weight:900;letter-spacing:2px;font-size:clamp(1.2rem,4vw,2rem);animation:loaderPulse 1s ease-in-out infinite alternate}
+    .loader-mark span{color:#e50914}
+    .loader-line{width:150px;height:3px;background:#242424;margin:16px auto 0;overflow:hidden;border-radius:9px}
+    .loader-line:after{content:"";display:block;width:45%;height:100%;background:#e50914;animation:loaderSlide .9s ease-in-out infinite}
+    @keyframes loaderPulse{to{opacity:.55;transform:scale(1.03)}}
+    @keyframes loaderSlide{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+    @media(hover:hover) and (pointer:fine){
+      body{cursor:default}
+      .btn,a,button{cursor:pointer}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #page-loader{display:none!important}
+      #back-to-top,.card{transition:none!important}
+    }
+
+    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:58px 0}.hero-art{min-height:300px}.grid{grid-template-columns:1fr 1fr}.video-panel{grid-template-columns:1fr}}
     @media(max-width:560px){.links{display:none;position:absolute;top:72px;left:0;right:0;background:#111111;padding:20px 5%;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.nav-cta{display:none}.grid{grid-template-columns:1fr}h1{letter-spacing:-2px}.hero{min-height:auto}}
   </style>
 </head>
 <body>
+
+<div id="page-loader" aria-label="Loading GenXultra Gaming Pro"><div><div class="loader-mark">GENXULTRA <span>GAMING PRO</span></div><div class="loader-line"></div></div></div>
+<div id="scroll-progress" aria-hidden="true"></div>
+<canvas id="ambient-particles" aria-hidden="true"></canvas>
+<button id="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
 <header><div class="wrap"><nav>
   <a class="logo" href="#home">GENXULTRA<span> GAMING PRO</span></a>
   <div class="links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#videos">Videos</a><a href="#about">About</a></div>
@@ -112,6 +147,68 @@
 <footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
 <script>
   document.getElementById('year').textContent=new Date().getFullYear();
+
+  // Premium page polish
+  const loader=document.getElementById('page-loader');
+  const hideLoader=()=>{if(loader)loader.classList.add('done')};
+  window.addEventListener('load',hideLoader,{once:true});
+  setTimeout(hideLoader,2200); // Safety fallback if a resource loads slowly
+
+  const progress=document.getElementById('scroll-progress');
+  const topButton=document.getElementById('back-to-top');
+  const updateScrollUI=()=>{
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    progress.style.width=(max>0?(window.scrollY/max)*100:0)+'%';
+    topButton.classList.toggle('show',window.scrollY>420);
+  };
+  window.addEventListener('scroll',updateScrollUI,{passive:true});
+  updateScrollUI();
+  topButton.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+  // Gentle 3D tilt on desktop pointers only; disabled for touch and reduced motion.
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.querySelectorAll('.card').forEach(card=>{
+      card.addEventListener('pointermove',event=>{
+        const r=card.getBoundingClientRect();
+        const x=(event.clientX-r.left)/r.width-.5;
+        const y=(event.clientY-r.top)/r.height-.5;
+        card.style.transform='perspective(850px) rotateX('+(-y*5)+'deg) rotateY('+(x*6)+'deg) translateY(-5px)';
+      });
+      card.addEventListener('pointerleave',()=>{card.style.transform=''});
+    });
+  }
+
+  // Lightweight ambient red particles, with a small cap for performance.
+  (() => {
+    const canvas=document.getElementById('ambient-particles');
+    const ctx=canvas.getContext('2d');
+    if(!ctx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let w=0,h=0,particles=[],raf=0;
+    const resize=()=>{
+      const dpr=Math.min(window.devicePixelRatio||1,1.5);
+      w=window.innerWidth;h=window.innerHeight;
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const count=Math.min(42,Math.floor(w/28));
+      particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.7+.5,v:Math.random()*.28+.08,a:Math.random()*.38+.12}));
+    };
+    const draw=()=>{
+      ctx.clearRect(0,0,w,h);
+      for(const p of particles){
+        p.y-=p.v;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,55,55,'+p.a+')';ctx.fill();
+      }
+      raf=requestAnimationFrame(draw);
+    };
+    resize();draw();
+    window.addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)cancelAnimationFrame(raf);
+      else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
+    });
+  })();
+
   // Smooth reveal as sections enter the screen
   const revealItems=document.querySelectorAll('section:not(.hero),.card,.video-panel,.cta');
   revealItems.forEach(el=>el.classList.add('reveal'));
