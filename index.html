@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b18">
+  <meta name="description" content="Welcome to GenXultra Gaming Pro — gaming videos, gameplay, challenges and more.">
+  <title>GenXultra Gaming Pro | Play Beyond Limits</title>
+  <style>
+    :root{--bg:#090b18;--panel:#11152a;--panel2:#171d38;--text:#f4f6ff;--muted:#a6aecb;--purple:#8757ff;--cyan:#22d3ee;--line:rgba(255,255,255,.1)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(ellipse at 80% 0%,rgba(112,65,255,.2),transparent 34%),radial-gradient(ellipse at 0% 45%,rgba(34,211,238,.09),transparent 28%),var(--bg);color:var(--text);line-height:1.6}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1120px,92%);margin:auto}
+    header{position:sticky;top:0;z-index:20;background:rgba(9,11,24,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .logo{font-weight:900;letter-spacing:.5px;font-size:1.12rem}.logo span{color:var(--cyan)}
+    .links{display:flex;gap:25px;color:var(--muted);font-size:.93rem}.links a:hover{color:var(--cyan)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 19px;border-radius:12px;background:linear-gradient(110deg,var(--purple),#5541d9);font-weight:800;box-shadow:0 8px 28px rgba(117,79,255,.22);transition:.2s}
+    .btn:hover{transform:translateY(-3px);filter:brightness(1.12)}
+    .btn.secondary{background:transparent;border:1px solid var(--line);box-shadow:none}
+    .hero{min-height:650px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px;padding:75px 0}
+    .eyebrow{color:var(--cyan);font-weight:800;text-transform:uppercase;letter-spacing:3px;font-size:.76rem}
+    h1{font-size:clamp(3rem,7vw,5.7rem);line-height:.99;letter-spacing:-3px;margin:18px 0 22px}
+    h1 span{background:linear-gradient(100deg,var(--cyan),#9d7bff 65%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{max-width:540px;color:var(--muted);font-size:1.08rem;margin-bottom:28px}
+    .actions{display:flex;gap:13px;flex-wrap:wrap}
+    .hero-art{min-height:390px;border:1px solid var(--line);border-radius:30px;background:linear-gradient(145deg,rgba(135,87,255,.24),rgba(34,211,238,.08)),var(--panel);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.3)}
+    .hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.1);border-radius:50%;width:310px;height:310px}
+    .hero-art:after{width:420px;height:420px}
+    .controller{font-size:clamp(7rem,18vw,12rem);filter:drop-shadow(0 15px 28px rgba(34,211,238,.25));z-index:1}
+    .float-tag{position:absolute;z-index:2;background:rgba(9,11,24,.82);border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:.8rem;font-weight:800}
+    .tag-one{top:18%;left:8%}.tag-two{right:7%;bottom:18%;color:var(--cyan)}
+    section{padding:78px 0}.section-head{text-align:center;margin-bottom:36px}.section-head h2{font-size:clamp(2rem,4vw,3rem);margin:8px 0}.section-head p{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:25px;transition:.22s}
+    .card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.45)}
+    .icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(135,87,255,.18);font-size:1.5rem;margin-bottom:17px}
+    .card h3{font-size:1.2rem;margin-bottom:8px}.card p{color:var(--muted);font-size:.94rem}
+    .video-panel{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;background:linear-gradient(120deg,rgba(135,87,255,.16),rgba(34,211,238,.07));border:1px solid var(--line);border-radius:26px;padding:clamp(24px,5vw,48px)}
+    .video-box{aspect-ratio:16/9;border-radius:17px;background:linear-gradient(135deg,#24204a,#102c3b);display:grid;place-items:center;font-size:4rem;border:1px solid var(--line)}
+    .video-panel p{color:var(--muted);margin:12px 0 22px}
+    .about{max-width:760px;margin:auto;text-align:center;color:var(--muted);font-size:1.03rem}
+    .about strong{color:var(--text)}
+    .cta{text-align:center;border:1px solid var(--line);border-radius:26px;padding:55px 20px;background:radial-gradient(ellipse at center,rgba(135,87,255,.2),transparent 70%),var(--panel)}
+    .cta h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:10px}.cta p{color:var(--muted);margin-bottom:24px}
+    footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:.88rem}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:9px;padding:8px 11px;font-size:1.1rem}
+    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:58px 0}.hero-art{min-height:300px}.grid{grid-template-columns:1fr 1fr}.video-panel{grid-template-columns:1fr}}
+    @media(max-width:560px){.links{display:none;position:absolute;top:72px;left:0;right:0;background:#0d1022;padding:20px 5%;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.nav-cta{display:none}.grid{grid-template-columns:1fr}h1{letter-spacing:-2px}.hero{min-height:auto}}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="#home">GENXULTRA<span> GAMING</span></a>
+  <div class="links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#videos">Videos</a><a href="#about">About</a></div>
+  <a class="btn nav-cta" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe ↗</a>
+  <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
+</nav></div></header>
+<main>
+  <div class="wrap"><section class="hero" id="home">
+    <div><div class="eyebrow">Welcome to the gaming zone</div><h1>PLAY<br><span>BEYOND</span><br>LIMITS.</h1>
+      <p>Welcome to GenXultra Gaming Pro! Discover gameplay, fun challenges, exciting moments and more. The next level starts here.</p>
+      <div class="actions"><a class="btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">▶ Watch on YouTube</a><a class="btn secondary" href="#games">Explore the zone</a></div>
+    </div>
+    <div class="hero-art"><span class="float-tag tag-one">🎮 GAME ON</span><div class="controller">🎮</div><span class="float-tag tag-two">LEVEL UP ↑</span></div>
+  </section></div>
+  <section id="games"><div class="wrap"><div class="section-head"><div class="eyebrow">Choose your adventure</div><h2>Inside the Gaming Zone</h2><p>A home for every kind of gaming moment.</p></div>
+    <div class="grid">
+      <article class="card"><div class="icon">🕹️</div><h3>Gameplay</h3><p>Follow entertaining gameplay sessions and discover new gaming moments.</p></article>
+      <article class="card"><div class="icon">⚡</div><h3>Challenges</h3><p>Fun challenges, unexpected twists and exciting goals to chase.</p></article>
+      <article class="card"><div class="icon">🏆</div><h3>Epic Moments</h3><p>Memorable plays, highlights and the moments worth watching again.</p></article>
+    </div>
+  </div></section>
+  <section id="videos"><div class="wrap"><div class="video-panel">
+    <div class="video-box">▶️</div>
+    <div><div class="eyebrow">Don't miss the action</div><h2>Latest videos & gameplay</h2><p>Visit the YouTube channel to watch the latest uploads, explore the video library and catch the next adventure.</p><a class="btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Explore videos ↗</a></div>
+  </div></div></section>
+  <section id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">Who we are</div><h2>About GenXultra</h2></div><p class="about"><strong>GenXultra Gaming Pro</strong> is all about enjoying games, sharing entertaining gameplay and building a fun gaming community. Whether you're here for the action or just to have a good time, welcome aboard!</p></div></section>
+  <section><div class="wrap"><div class="cta"><div class="eyebrow">Join the community</div><h2>Ready to level up?</h2><p>Subscribe and be part of the GenXultra Gaming Pro journey.</p><a class="btn" href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Subscribe on YouTube ↗</a></div></div></section>
+</main>
+<footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
+<script>
+  document.getElementById('year').textContent=new Date().getFullYear();
+  document.getElementById('menu').addEventListener('click',()=>document.getElementById('navlinks').classList.toggle('open'));
+  document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
+</script>
+</body></html>
