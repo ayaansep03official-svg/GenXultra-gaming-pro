@@ -354,6 +354,50 @@ body.light-theme .visitor-counter:hover{
 }
 @media(prefers-reduced-motion:reduce){.theme-switch,.theme-knob,.visitor-counter{transition:none!important}}
 
+
+/* Floating liquid-glass navigation pill */
+#navlinks{position:relative;isolation:isolate}
+#navlinks .nav-liquid-pill{
+  position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;
+  opacity:0;border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(229,9,20,.13) 55%,rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 24px rgba(0,0,0,.18),0 0 20px rgba(229,9,20,.22),inset 0 1px 1px rgba(255,255,255,.32),inset 0 -1px 8px rgba(229,9,20,.12);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);
+  backdrop-filter:blur(18px) saturate(1.6);
+  transform:translate3d(0,0,0) scale(.94);
+  transition:transform .62s cubic-bezier(.2,.9,.25,1.25),width .48s cubic-bezier(.2,.8,.2,1),height .48s cubic-bezier(.2,.8,.2,1),opacity .2s ease,border-radius .45s ease,box-shadow .45s ease;
+}
+#navlinks .nav-liquid-pill::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.17),transparent 42%,rgba(255,70,80,.08));
+  opacity:.9;
+}
+#navlinks .nav-liquid-pill::after{
+  content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:5px;border-radius:50%;
+  background:rgba(255,50,65,.72);filter:blur(8px);opacity:.65;
+}
+#navlinks.has-active .nav-liquid-pill{opacity:1}
+#navlinks a{position:relative;z-index:1}
+#navlinks a.active{
+  background:transparent;border-color:transparent;box-shadow:none;
+  transform:translateY(0);color:#fff;
+}
+#navlinks a.active::before{opacity:0;transform:scale(.9)}
+#navlinks a.active::after{opacity:0}
+body.light-theme #navlinks .nav-liquid-pill{
+  background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,220,228,.52),rgba(255,255,255,.34));
+  border-color:rgba(255,255,255,.9);
+  box-shadow:0 8px 22px rgba(0,0,0,.1),0 0 18px rgba(229,9,20,.13),inset 0 1px 2px rgba(255,255,255,.95);
+}
+body.light-theme #navlinks a.active{color:#171717}
+@media(max-width:800px){
+  #navlinks .nav-liquid-pill{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #navlinks .nav-liquid-pill{transition:none}
+}
+
 </style>
 </head>
 <body class="page-enter">
@@ -629,6 +673,38 @@ body.light-theme .visitor-counter:hover{
       el.addEventListener('pointerleave',()=>document.body.classList.remove('gx-cursor-hover'));
     });
   }
+
+
+  // One floating glass capsule follows the active navigation item.
+  (()=>{
+    const nav=document.getElementById('navlinks');
+    if(!nav)return;
+    const links=[...nav.querySelectorAll('a[href^="#"]')];
+    if(!links.length)return;
+    const pill=document.createElement('span');
+    pill.className='nav-liquid-pill';
+    pill.setAttribute('aria-hidden','true');
+    nav.prepend(pill);
+    const moveTo=(link,animate=true)=>{
+      if(!link)return;
+      const navBox=nav.getBoundingClientRect();
+      const box=link.getBoundingClientRect();
+      if(!box.width||!box.height)return;
+      if(!animate)pill.style.transition='none';
+      pill.style.width=box.width+'px';
+      pill.style.height=box.height+'px';
+      pill.style.transform='translate3d('+(box.left-navBox.left+nav.scrollLeft)+'px,'+(box.top-navBox.top+nav.scrollTop)+'px,0) scale(1)';
+      nav.classList.add('has-active');
+      if(!animate){pill.offsetHeight;pill.style.removeProperty('transition');}
+    };
+    const current=()=>nav.querySelector('a.active')||links[0];
+    links.forEach(link=>link.addEventListener('click',()=>{links.forEach(a=>a.classList.toggle('active',a===link));moveTo(link);}));
+    const mutation=new MutationObserver(()=>moveTo(current()));
+    links.forEach(link=>mutation.observe(link,{attributes:true,attributeFilter:['class']}));
+    window.addEventListener('resize',()=>moveTo(current(),false),{passive:true});
+    window.addEventListener('load',()=>moveTo(current(),false),{once:true});
+    requestAnimationFrame(()=>moveTo(current(),false));
+  })();
 
 </script>
 </body></html>
