@@ -218,7 +218,7 @@
     #back-to-top:hover{background:#e50914;box-shadow:0 0 25px rgba(229,9,20,.4)}
     /* Cinematic welcome screen that slides away to reveal the website */
     #page-loader{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,rgba(115,0,12,.38),transparent 38%),#050505;z-index:2000;transform:translateY(0);opacity:1;will-change:transform,opacity;transition:transform 1.05s cubic-bezier(.76,0,.24,1),opacity .45s ease}
-    #page-loader.is-leaving{transform:translateY(-105%);opacity:0;pointer-events:none}
+    #page-loader.is-leaving{transform:translateX(105%);opacity:0;pointer-events:none}
     #page-loader.is-hidden{display:none}
     #page-loader:before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 70px,rgba(255,35,45,.04) 71px 72px);animation:introSweep 9s linear infinite}
     
