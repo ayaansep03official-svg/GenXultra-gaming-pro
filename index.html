@@ -989,8 +989,8 @@ header:hover{
     const items=Array.isArray(data.videos)?data.videos:[];
     const videos=items.filter(x=>x.kind==="video").slice(0,3);
     const shorts=items.filter(x=>x.kind==="short").slice(0,3);
-    videoBox.innerHTML=videos.length?videos.map(card).join():'<p class="gx-upload-empty">New videos coming soon. Check back for the latest uploads!</p>';
-    shortBox.innerHTML=shorts.length?shorts.map(card).join():'<p class="gx-upload-empty">New Shorts coming soon. Check back for fresh clips!</p>';
+    videoBox.innerHTML=videos.length?videos.map(card).join(""):'<p class="gx-upload-empty">New videos coming soon. Check back for the latest uploads!</p>';
+    shortBox.innerHTML=shorts.length?shorts.map(card).join(""):'<p class="gx-upload-empty">New Shorts coming soon. Check back for fresh clips!</p>';
   }catch(error){
     videoBox.innerHTML='<p class="gx-upload-empty">Latest videos are temporarily unavailable. <a href="https://www.youtube.com/@GenXultragamingpro" target="_blank" rel="noopener">Visit our YouTube channel ↗</a></p>';
     shortBox.innerHTML='<p class="gx-upload-empty">Latest Shorts are temporarily unavailable. <a href="https://www.youtube.com/@GenXultragamingpro/shorts" target="_blank" rel="noopener">Watch Shorts ↗</a></p>';
