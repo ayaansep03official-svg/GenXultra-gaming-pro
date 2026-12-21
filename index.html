@@ -92,7 +92,7 @@
     body.cursor-active #cursor-aura{opacity:1}
     body.page-enter{animation:pageEnter .45s ease both}
     body.page-leave{opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease}
-    @keyframes pageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pageEnter{from{opacity:0}to{opacity:1}}
     .hero-art{transition:transform .25s ease,box-shadow .3s ease;will-change:transform}
     .hero-art:hover{box-shadow:0 30px 90px rgba(229,9,20,.2),inset 0 0 40px rgba(229,9,20,.1)}
     @media(hover:none),(prefers-reduced-motion:reduce){#cursor-aura{display:none!important}}
