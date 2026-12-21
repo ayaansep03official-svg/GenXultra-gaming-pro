@@ -30,6 +30,8 @@ export async function onRequest({ request, env }) {
   const db = env.GAMING_VISITOR_DB;
   if (!db) return json({ error: "Gaming database is not configured." }, 503);
   const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "Forbidden origin." }, 403);
   if (request.method === "GET") {
     try {
       const { results } = await db.prepare("SELECT id, kind, title, video_id, created_at FROM gaming_videos ORDER BY created_at DESC, id DESC").all();
