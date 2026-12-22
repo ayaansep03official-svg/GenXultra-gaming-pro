@@ -113,7 +113,24 @@ new GLTFLoader().load(ROAD_MODEL_URL,gltf=>{
   if(size.x>0 && size.z>0){
     roadModel.scale.set(11/size.x,1,240/size.z);
     roadModel.position.set(-center.x*roadModel.scale.x,-bounds.min.y*roadModel.scale.y-.075,-95-center.z*roadModel.scale.z);
-    roadModel.traverse(obj=>{if(obj.isMesh){obj.receiveShadow=true;obj.castShadow=false;if(obj.material){obj.material.side=THREE.DoubleSide;}}});
+    // Preserve the GLB's original materials and textures, while fixing texture color
+    // space and making the road readable under the scene's daylight lighting.
+    roadModel.traverse(obj=>{
+      if(!obj.isMesh)return;
+      obj.receiveShadow=true;
+      obj.castShadow=false;
+      const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+      materials.forEach(material=>{
+        if(!material)return;
+        material.side=THREE.DoubleSide;
+        if(material.map)material.map.colorSpace=THREE.SRGBColorSpace;
+        if(material.emissiveMap)material.emissiveMap.colorSpace=THREE.SRGBColorSpace;
+        if(material.color && material.color.getHex()===0x000000 && !material.map){
+          material.color.set(0x777777);
+        }
+        material.needsUpdate=true;
+      });
+    });
     scene.add(roadModel);
     road.visible=false;
     console.info('HD road asset loaded',size.toArray());
