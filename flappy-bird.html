@@ -36,6 +36,6 @@ for(const p of pipes){if(!p.passed&&p.x+54<bird.x){p.passed=true;score++;if(scor
 const inX=bird.x+bird.r>p.x&&bird.x-bird.r<p.x+54;const inGap=bird.y-bird.r>p.gapY&&bird.y+bird.r<p.gapY+150;if(inX&&!inGap){end();return}}
 if(bird.y+bird.r>500||bird.y-bird.r<0){end();return}}
 }else{bird.y=245+Math.sin(frameCount/12)*5}draw();raf=requestAnimationFrame(loop)}
-function start(){cancelAnimationFrame(raf);reset();running=true;last=0;$('status').textContent='Tap or press Space to flap!';raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);reset();running=true;started=true;bird.vy=-6.3;pipeTimer=25;last=0;$('status').textContent='Game started! Tap, click, or press Space to flap.';raf=requestAnimationFrame(loop)}
 $('start').onclick=start;c.addEventListener('pointerdown',e=>{e.preventDefault();if(!running)start();else flap()});document.addEventListener('keydown',e=>{if([' ','ArrowUp'].includes(e.key)){e.preventDefault();if(!running)start();else flap()}});reset();
 </script></body></html>
