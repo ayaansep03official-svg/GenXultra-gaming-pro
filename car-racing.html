@@ -37,6 +37,7 @@ footer{text-align:center;color:#9ba4b2;padding:0 10px 18px;font-size:.85rem}
 </section></main><footer>© <span id="year"></span> GenXultra Gaming Pro · 3D Arcade Racer</footer>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const canvas=document.querySelector('#scene'),overlay=document.querySelector('#overlay');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -59,6 +60,24 @@ for(const x of [-.79,.79])for(const z of [-.83,.83]){const w=new THREE.Mesh(new 
 for(const x of [-.48,.48]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.06),mat(0xfff2c2));lamp.position.set(x,.72,-1.34);g.add(lamp);const tail=new THREE.Mesh(new THREE.BoxGeometry(.25,.13,.06),mat(0xff1728));tail.position.set(x,.72,1.34);g.add(tail)}
 return g}
 const player=makeCar(0xf32336);player.position.set(0,0,3.2);scene.add(player);
+const porscheLoader=new GLTFLoader();
+const PORSCHE_MODEL_URL='https://github.com/ayaansep03official-svg/GenXultra-gaming-pro/releases/download/v1.0/2023_porsche_mission_x_concept.glb';
+porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
+  const porsche=gltf.scene;
+  porsche.rotation.y=Math.PI;
+  const bounds=new THREE.Box3().setFromObject(porsche);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  const scale=2.55/Math.max(size.z,size.x);
+  porsche.scale.setScalar(scale);
+  porsche.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  porsche.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false;if(obj.material){obj.material.side=THREE.FrontSide;}}});
+  player.children.forEach(child=>{child.visible=false;});
+  player.add(porsche);
+  console.info('Porsche Mission X loaded',size.toArray());
+},undefined,error=>{
+  console.warn('Porsche model could not load; using the built-in racing car instead.',error);
+});
 const traffic=[];const laneX=[-3.3,0,3.3],trafficColors=[0x2778e8,0xffb52e,0xd5dce8,0x9c59d1,0x21a88a];
 function spawnTraffic(){const lane=Math.floor(Math.random()*3),car=makeCar(trafficColors[Math.floor(Math.random()*trafficColors.length)]);car.scale.setScalar(.92);car.position.set(laneX[lane],0,-115-Math.random()*35);scene.add(car);traffic.push({mesh:car,speed:Math.random()*8+24})}
 const scenery=[];for(let i=0;i<38;i++){for(const side of [-1,1]){const tree=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,7),trunk);t.position.y=.75;tree.add(t);const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.3,8),leaf);crown.position.y=2.3;tree.add(crown);tree.position.set(side*(8+Math.random()*8),0,-Math.random()*230);tree.scale.setScalar(.8+Math.random()*.6);scene.add(tree);scenery.push(tree)}}
