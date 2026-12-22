@@ -48,13 +48,26 @@ function finishLoading(message){loadStatus.textContent=message;loadBar.style.wid
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c6e8);scene.fog=new THREE.Fog(0x87c6e8,55,190);
-const camera=new THREE.PerspectiveCamera(68,1,.1,260);camera.position.set(0,3.8,9.0);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9ef);scene.fog=new THREE.Fog(0x9bc9dc,105,285);
+const camera=new THREE.PerspectiveCamera(70,1,.1,320);camera.position.set(0,2.75,6.2);
 scene.add(new THREE.HemisphereLight(0xe5f6ff,0x33442b,2.1));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.5);sun.position.set(-8,18,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const grass=mat(0x477b43),asphalt=mat(0x343941),lineMat=mat(0xf4f1db),red=mat(0xf32336,.34,.28),glass=mat(0x9ed9ed,.2,.15),tire=mat(0x101216),dark=mat(0x242831),trunk=mat(0x63452e),leaf=mat(0x23643c);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.13;ground.position.z=-100;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.13;ground.position.z=-100;ground.receiveShadow=true;scene.add(ground);
+// Distant mountain silhouettes and soft cloud clusters create a complete outdoor racing zone.
+const mountainMats=[mat(0x617f83),mat(0x78918a),mat(0x9ba99a)];
+for(let i=0;i<13;i++){const side=i%2?1:-1;const h=13+Math.random()*20,r=13+Math.random()*17;const mountain=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mountainMats[i%3]);mountain.position.set(side*(34+Math.random()*48),h*.43,-75-Math.random()*190);mountain.rotation.y=Math.random()*2;scene.add(mountain)}
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+for(let i=0;i<17;i++){const cloud=new THREE.Group();const n=3+Math.floor(Math.random()*3);for(let j=0;j<n;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1.8+Math.random()*1.8,9,7),cloudMat);puff.scale.y=.48;puff.position.set((j-(n-1)/2)*2.1,Math.random()*.7,0);cloud.add(puff)}cloud.position.set((Math.random()-.5)*150,23+Math.random()*17,-35-Math.random()*220);scene.add(cloud)}
+
+// Procedural asphalt grain and subtle repaired patches (generated locally; no external texture required).
+const roadCanvas=document.createElement('canvas');roadCanvas.width=256;roadCanvas.height=512;
+const roadCtx=roadCanvas.getContext('2d');roadCtx.fillStyle='#343941';roadCtx.fillRect(0,0,256,512);
+for(let i=0;i<6200;i++){const v=35+Math.random()*65;roadCtx.fillStyle='rgba('+v+','+v+','+v+',0.13)';roadCtx.fillRect(Math.random()*256,Math.random()*512,1+Math.random()*2,1+Math.random()*3)}
+for(let i=0;i<16;i++){roadCtx.fillStyle='rgba(12,16,20,.12)';roadCtx.fillRect(Math.random()*256,Math.random()*512,18+Math.random()*42,1)}
+const roadTexture=new THREE.CanvasTexture(roadCanvas);roadTexture.wrapS=THREE.RepeatWrapping;roadTexture.wrapT=THREE.RepeatWrapping;roadTexture.repeat.set(1,5);
+asphalt.map=roadTexture;asphalt.color.set(0xffffff);
 const roadShoulderMat=mat(0xb9b7a7),road=new THREE.Mesh(new THREE.PlaneGeometry(10.5,240),asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,-.08,-95);road.receiveShadow=true;scene.add(road);
 for(const x of [-5.55,5.55]){const shoulder=new THREE.Mesh(new THREE.PlaneGeometry(.9,240),roadShoulderMat);shoulder.rotation.x=-Math.PI/2;shoulder.position.set(x,-.075,-95);scene.add(shoulder)}
 for(const x of [-5.1,5.1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,240),lineMat);edge.position.set(x,-.045,-95);scene.add(edge)}
@@ -119,7 +132,16 @@ porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
 });
 const traffic=[];const laneX=[-3.3,0,3.3],trafficColors=[0x2778e8,0xffb52e,0xd5dce8,0x9c59d1,0x21a88a];
 function spawnTraffic(){const lane=Math.floor(Math.random()*3),car=makeCar(trafficColors[Math.floor(Math.random()*trafficColors.length)],'random');car.scale.setScalar(.92);car.position.set(laneX[lane],0,-115-Math.random()*35);scene.add(car);traffic.push({mesh:car,speed:Math.random()*8+24})}
-const scenery=[];for(let i=0;i<30;i++){for(const side of [-1,1]){const tree=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,7),trunk);t.position.y=.75;tree.add(t);const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.3,8),leaf);crown.position.y=2.3;tree.add(crown);tree.position.set(side*(8+Math.random()*8),0,-Math.random()*230);tree.scale.setScalar(.8+Math.random()*.6);scene.add(tree);scenery.push(tree)}}
+const scenery=[];
+const treeMaterials=[mat(0x205b39),mat(0x2d7043),mat(0x477d43)];
+function makeTree(){const tree=new THREE.Group();const height=2.5+Math.random()*2.5;const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.25,height*.48,7),trunk);t.position.y=height*.24;tree.add(t);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05-k*.16,1.8,8),treeMaterials[Math.floor(Math.random()*treeMaterials.length)]);crown.position.y=height*.43+k*.62;tree.add(crown)}return tree}
+function makeBuilding(){const g=new THREE.Group();const w=2.8+Math.random()*2.2,h=3+Math.random()*5,d=3+Math.random()*3;const wall=mat([0xb8a58c,0x9da9ad,0xd0c2a8][Math.floor(Math.random()*3)]);const box=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall);box.position.y=h/2;g.add(box);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.25,d+.25),mat(0x5b4a43));roof.position.y=h+.12;g.add(roof);for(let y=1.1;y<h-.4;y+=1.35)for(let x=-w/2+.55;x<w/2-.2;x+=1.05){const win=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.035),mat(0x6d9baa,.3));win.position.set(x,y,d/2+.02);g.add(win)}return g}
+for(let i=0;i<34;i++){for(const side of [-1,1]){const tree=makeTree();tree.position.set(side*(8+Math.random()*12),0,-Math.random()*250);tree.scale.setScalar(.75+Math.random()*.75);scene.add(tree);scenery.push(tree)}}
+for(let i=0;i<8;i++){const b=makeBuilding();b.position.set((i%2?1:-1)*(17+Math.random()*10),0,-30-i*29);scene.add(b);scenery.push(b)}
+// One compact road overpass with railings, placed in the middle distance.
+const bridge=new THREE.Group(),bridgeDeck=new THREE.Mesh(new THREE.BoxGeometry(19,.65,3.4),mat(0x777e82));bridgeDeck.position.set(0,7,-112);bridge.add(bridgeDeck);
+for(const x of [-8.8,8.8]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.8,7,1),mat(0x777e82));pillar.position.set(x,3.5,-112);bridge.add(pillar);const rail=new THREE.Mesh(new THREE.BoxGeometry(19,.55,.35),mat(0x9ca5a8));rail.position.set(0,7.55,-113.35);bridge.add(rail)}
+scene.add(bridge);scenery.push(bridge);
 let active=false,paused=false,score=0,best=Number(localStorage.getItem('gx-3d-car-best')||0),speed=32,spawnClock=0,last=0,steer=0,keys={};
 document.querySelector('#best').textContent=best;document.querySelector('#year').textContent=new Date().getFullYear();
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
@@ -130,11 +152,11 @@ function start(){reset();active=true;paused=false;overlay.style.display='none';l
 function loop(now){if(!active||paused)return;const dt=Math.min((now-last)/1000||.016,.04);last=now;
 const direction=(keys.ArrowLeft||keys.a?-1:0)+(keys.ArrowRight||keys.d?1:0)+steer;
 player.position.x=THREE.MathUtils.clamp(player.position.x+direction*7.2*dt,-3.65,3.65);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-direction*.12,.13);
-camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.62,.075);camera.position.y=THREE.MathUtils.lerp(camera.position.y,3.8,.06);camera.position.z=THREE.MathUtils.lerp(camera.position.z,9.0,.06);camera.lookAt(player.position.x*.42,1.05,-13);
+camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.72,.095);camera.position.y=THREE.MathUtils.lerp(camera.position.y,2.75,.08);camera.position.z=THREE.MathUtils.lerp(camera.position.z,6.2,.08);camera.lookAt(player.position.x*.48,1.0,-7.5);
 speed=Math.min(58,32+score*.012);score+=dt*speed*.7;spawnClock+=dt;
 if(spawnClock>Math.max(.72,1.55-score/950)){spawnClock=0;spawnTraffic()}
 for(const d of dashes){d.position.z+=speed*dt;if(d.position.z>16)d.position.z-=220}
-for(const s of scenery){s.position.z+=speed*dt*.78;if(s.position.z>20)s.position.z-=240}
+for(const s of scenery){s.position.z+=speed*dt*.78;if(s.position.z>24)s.position.z-=270}
 for(let i=traffic.length-1;i>=0;i--){const t=traffic[i];t.mesh.position.z+= (speed-t.speed+25)*dt;if(Math.abs(t.mesh.position.z-player.position.z)<2.15&&Math.abs(t.mesh.position.x-player.position.x)<1.55){best=Math.max(best,Math.floor(score));localStorage.setItem('gx-3d-car-best',best);updateHud();endGame();return}if(t.mesh.position.z>16){scene.remove(t.mesh);traffic.splice(i,1)}}
 best=Math.max(best,Math.floor(score));updateHud();renderer.render(scene,camera);requestAnimationFrame(loop)}
 function renderIdle(){if(!active){renderer.render(scene,camera);requestAnimationFrame(renderIdle)}}renderIdle();
