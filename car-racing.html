@@ -20,7 +20,7 @@ main{min-height:100svh;display:flex;align-items:center;justify-content:center;pa
 .controls{position:absolute;z-index:3;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
 .controls button{pointer-events:auto;min-width:82px;min-height:54px;font-size:1.1rem;touch-action:none;background:#07101dcc;border-color:#ffffff55;backdrop-filter:blur(8px)}
 .actions{position:absolute;z-index:3;right:14px;top:76px;display:flex;gap:8px}.actions button{background:#07101dcc;border-color:#ffffff55;padding:8px 12px}
-.tip{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font-size:.78rem;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap;pointer-events:none}
+.loader{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#18243a 0%,#050914 75%);padding:22px;text-align:center}.loader-box{width:min(360px,100%);padding:28px 22px;border:1px solid #ff526080;border-radius:20px;background:#080c16ed;box-shadow:0 15px 55px #000b}.loader-icon{font-size:3rem;animation:carPulse 1s ease-in-out infinite alternate}@keyframes carPulse{from{transform:translateX(-7px)}to{transform:translateX(7px)}}.loader h2{margin:10px 0 5px;font-size:1.45rem}.loader p{margin:0 0 17px;color:#c5ccd7;font-size:.9rem}.progress-track{height:9px;border-radius:20px;background:#ffffff20;overflow:hidden}.progress-bar{height:100%;width:8%;border-radius:20px;background:linear-gradient(90deg,#ff303d,#ff9b45);transition:width .2s}.load-percent{display:block;margin-top:9px;color:#ff9ba3;font-size:.82rem;font-weight:800}.tip{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font-size:.78rem;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap;pointer-events:none}
 footer{text-align:center;color:#9ba4b2;padding:0 10px 18px;font-size:.85rem}
 @media(max-width:560px){header{top:7px;padding:9px 11px}.brand{font-size:.8rem}.btn{padding:9px 11px;font-size:.85rem}main{padding:76px 7px 12px}.game{height:78svh;min-height:420px;border-radius:16px}.stat{padding:7px 10px;font-size:.88rem}.actions{top:69px;right:10px}.controls{bottom:12px;padding:0 10px}.controls button{min-width:76px;min-height:50px}.tip{bottom:72px;font-size:.7rem}}
 </style>
@@ -28,7 +28,7 @@ footer{text-align:center;color:#9ba4b2;padding:0 10px 18px;font-size:.85rem}
 <body>
 <header><a class="brand" href="index.html">GENXULTRA <span>GAMING PRO</span></a><a class="btn" href="games.html">← All Games</a></header>
 <main><section class="game" aria-label="3D car racing game">
-<canvas id="scene"></canvas>
+<canvas id="scene"></canvas>\n<div class="loader" id="loader"><div class="loader-box"><div class="loader-icon">🏎️</div><h2>PREPARING YOUR RACE</h2><p id="load-status">Loading Porsche Mission X 3D model...</p><div class="progress-track"><div class="progress-bar" id="load-bar"></div></div><span class="load-percent" id="load-percent">Loading...</span></div></div>
 <div class="hud"><div class="stat"><small>DISTANCE SCORE</small><span id="score">0</span></div><div class="stat"><small>BEST SCORE</small><span id="best">0</span></div><div class="stat"><small>SPEED</small><span id="speed">0 km/h</span></div></div>
 <div class="actions"><button id="pause">Ⅱ Pause</button></div>
 <div class="tip">← → / A D to steer · Avoid the traffic</div>
@@ -38,7 +38,7 @@ footer{text-align:center;color:#9ba4b2;padding:0 10px 18px;font-size:.85rem}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-const canvas=document.querySelector('#scene'),overlay=document.querySelector('#overlay');
+const canvas=document.querySelector('#scene'),overlay=document.querySelector('#overlay');\nconst loaderScreen=document.querySelector('#loader'),loadBar=document.querySelector('#load-bar'),loadPercent=document.querySelector('#load-percent'),loadStatus=document.querySelector('#load-status');\nfunction finishLoading(message){loadStatus.textContent=message;loadBar.style.width='100%';loadPercent.textContent='Ready';setTimeout(()=>loaderScreen.style.display='none',650)}
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
