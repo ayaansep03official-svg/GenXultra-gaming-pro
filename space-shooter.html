@@ -1,43 +1,72 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>Space Shooter | GenXultra Gaming Pro</title><style>
-:root{--bg:#090909;--panel:#171717;--text:#f7f7f7;--muted:#aaa;--red:#e50914;--line:rgba(255,60,60,.28)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(229,9,20,.22),transparent 48%),var(--bg);color:var(--text);font:16px/1.55 Inter,Segoe UI,Arial,sans-serif}
-header{position:sticky;top:10px;margin:10px auto;width:min(1100px,94%);z-index:5;border:1px solid var(--line);border-radius:18px;background:rgba(20,20,20,.9);backdrop-filter:blur(15px);box-shadow:0 0 22px rgba(229,9,20,.18)}
-nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:12px}.brand{font-weight:900;color:#fff;text-decoration:none}.brand span{color:#ff4545}
-.btn,button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(110deg,#e50914,#990008);color:white;font-weight:800;text-decoration:none;cursor:pointer;transition:.18s}
-button:hover,.btn:hover{filter:brightness(1.15);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:not-allowed}
-main{width:min(760px,94%);margin:0 auto;padding:28px 0 60px}.hero{text-align:center;padding:12px 0 18px}.eyebrow{color:#ff6969;text-transform:uppercase;letter-spacing:3px;font-size:.75rem;font-weight:900}h1{font-size:clamp(2rem,7vw,3.5rem);line-height:1.05;margin:10px 0}.muted{color:var(--muted)}
-.panel{padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#1d1d1d,#101010);box-shadow:0 15px 40px rgba(0,0,0,.3),0 0 20px rgba(229,9,20,.08);text-align:center}
-canvas{display:block;width:min(100%,360px);height:auto;margin:12px auto;border:1px solid rgba(255,80,80,.35);border-radius:14px;background:#05070d;touch-action:none}
-.stats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-weight:900;color:#ff8585;margin:12px 0}.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}.hint{font-size:.88rem;color:#aaa;margin:12px 0}
-.pad{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px auto}.pad button{min-width:62px;min-height:48px;font-size:1.1rem;touch-action:manipulation}
-footer{text-align:center;color:#999;padding:20px;border-top:1px solid var(--line);font-size:.9rem}
-@media(max-width:480px){nav{padding:9px 12px}.brand{font-size:.88rem}.btn,button{padding:10px 13px}.panel{padding:12px}}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050713"><title>3D Space Shooter | GenXultra Gaming Pro</title>
+<style>
+:root{--red:#ff394b;--glass:rgba(8,12,25,.86)}*{box-sizing:border-box}body{margin:0;background:#050713;color:#fff;font:16px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);width:min(1100px,94%);display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border:1px solid #ff435366;border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 8px 30px #0009}
+.brand{font-weight:950;text-decoration:none;color:#fff}.brand span{color:#ff4c59}.btn,button{border:1px solid #ff526080;border-radius:11px;background:linear-gradient(120deg,#fa2636,#a90018);color:#fff;padding:11px 16px;font-weight:850;cursor:pointer;text-decoration:none;box-shadow:0 5px 20px #e5091433}
+main{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:90px 12px 22px}.game{position:relative;width:min(100%,900px);height:min(74svh,650px);min-height:410px;border:1px solid #ff435366;border-radius:22px;overflow:hidden;background:#050713;box-shadow:0 20px 70px #0009,0 0 35px #e5091422}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}.hud{position:absolute;z-index:2;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.stat{padding:8px 13px;border:1px solid #ffffff35;border-radius:12px;background:#07101dcc;backdrop-filter:blur(9px);font-weight:900;text-shadow:0 2px 6px #000}.stat small{display:block;color:#ffabb2;font-size:.65rem;letter-spacing:1.2px}
+.overlay{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;background:#03061277;padding:18px;text-align:center}.dialog{width:min(390px,100%);padding:25px 21px;border:1px solid #ff526080;border-radius:20px;background:rgba(8,12,22,.92);backdrop-filter:blur(12px);box-shadow:0 15px 55px #0009}.dialog h1{font-size:clamp(2rem,7vw,3rem);line-height:1;margin:5px 0 12px}.dialog h1 span{color:#ff4552}.dialog p{color:#c5ccd7}.actions{position:absolute;z-index:3;right:14px;top:78px}.actions button{background:#07101dcc;border-color:#ffffff55;padding:8px 12px}
+.controls{position:absolute;z-index:3;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;pointer-events:none}.controls button{pointer-events:auto;min-width:76px;min-height:52px;background:#07101dcc;border-color:#ffffff55;touch-action:none}.fire{background:linear-gradient(120deg,#ff7b25,#bd1c25)!important}
+.tip{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font-size:.75rem;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap;pointer-events:none}
+footer{text-align:center;color:#9ba4b2;padding:0 10px 18px;font-size:.85rem}
+@media(max-width:560px){header{top:7px;padding:9px 11px}.brand{font-size:.8rem}.btn,button{padding:9px 11px;font-size:.85rem}main{padding:76px 7px 12px}.game{height:78svh;min-height:420px;border-radius:16px}.stat{padding:7px 9px;font-size:.83rem}.actions{top:69px;right:10px}.controls{bottom:12px;padding:0 9px}.controls button{min-width:68px;min-height:49px}.tip{bottom:70px;font-size:.67rem}}
 </style></head><body>
-<header><nav><a class="brand" href="index.html">GENXULTRA <span>GAMING PRO</span></a><a class="btn" href="games.html">← All Games</a></nav></header>
-<main><section class="hero"><div class="eyebrow">Action · Arcade</div><h1>🚀 SPACE <span style="color:#ff4545">SHOOTER</span></h1><p class="muted">Pilot your ship, dodge enemy ships, and survive for the highest score!</p></section>
-<section class="panel"><div class="stats"><span id="score">Score: 0</span><span id="lives">Lives: 3</span><span id="best">Best: 0</span></div><canvas id="game" width="360" height="520" aria-label="Space Shooter game"></canvas><div class="controls"><button id="start">▶ Start Game</button><button id="pause">Ⅱ Pause</button></div><div class="pad"><button data-move="left" aria-label="Move left">◀</button><button data-move="shoot" aria-label="Shoot">● FIRE</button><button data-move="right" aria-label="Move right">▶</button></div><p class="hint">Keyboard: ← → or A / D to move · Space to shoot. On mobile, use the buttons.</p><p id="status" class="muted" aria-live="polite">Press Start Game to begin.</p></section></main><footer>© <span id="year"></span> GenXultra Gaming Pro</footer>
-<script>
-const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();
-let ship,enemies,shots,stars,score,lives,running=false,paused=false,raf=0,last=0,spawn=0,keys={},touchMove=0,shooting=false;
-let best=Number(localStorage.getItem('gx-space-best')||0);$('best').textContent='Best: '+best;
-function reset(){ship={x:180,y:465,w:30,h:28};enemies=[];shots=[];stars=Array.from({length:65},()=>({x:Math.random()*360,y:Math.random()*520,s:1+Math.random()*2}));score=0;lives=3;spawn=0;last=0;updateHud();draw();}
-function updateHud(){$('score').textContent='Score: '+score;$('lives').textContent='Lives: '+lives;$('best').textContent='Best: '+best}
-function draw(){ctx.fillStyle='#05070d';ctx.fillRect(0,0,360,520);ctx.fillStyle='#aab8ff';stars.forEach(s=>{ctx.globalAlpha=.35+s.s*.2;ctx.fillRect(s.x,s.y,s.s,s.s)});ctx.globalAlpha=1;
-if(ship){ctx.fillStyle='#53d9ff';ctx.beginPath();ctx.moveTo(ship.x,ship.y-18);ctx.lineTo(ship.x-16,ship.y+14);ctx.lineTo(ship.x,ship.y+7);ctx.lineTo(ship.x+16,ship.y+14);ctx.closePath();ctx.fill();ctx.fillStyle='#ffb347';ctx.fillRect(ship.x-4,ship.y+12,8,8)}
-ctx.fillStyle='#ffe66d';shots.forEach(b=>ctx.fillRect(b.x-2,b.y-8,4,12));enemies.forEach(e=>{ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.moveTo(e.x,e.y+15);ctx.lineTo(e.x-15,e.y-12);ctx.lineTo(e.x+15,e.y-12);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(e.x-5,e.y-5,3,3);ctx.fillRect(e.x+3,e.y-5,3,3)})}
-function end(){running=false;cancelAnimationFrame(raf);$('status').textContent='Game Over! Final score: '+score+' · Press Start Game to try again.';draw()}
-function frame(t){if(!running||paused)return;const dt=Math.min((t-last)/16.67||1,2);last=t;
-stars.forEach(s=>{s.y+=s.s*dt;if(s.y>520){s.y=0;s.x=Math.random()*360}});
-if(keys.ArrowLeft||keys.a||touchMove===-1)ship.x-=5*dt;if(keys.ArrowRight||keys.d||touchMove===1)ship.x+=5*dt;ship.x=Math.max(18,Math.min(342,ship.x));
-if((keys[' ']||shooting)&&Math.random()<.28)shots.push({x:ship.x,y:ship.y-18});
-shots=shots.filter(b=>b.y>-15);shots.forEach(b=>b.y-=9*dt);
-spawn+=dt;if(spawn>42){spawn=0;enemies.push({x:22+Math.random()*316,y:-18,speed:2+Math.random()*1.8+score/180})}
-enemies.forEach(e=>e.y+=e.speed*dt);
-for(let i=enemies.length-1;i>=0;i--){let e=enemies[i],hit=shots.findIndex(b=>Math.abs(b.x-e.x)<17&&Math.abs(b.y-e.y)<18);if(hit>=0){shots.splice(hit,1);enemies.splice(i,1);score+=10;continue}if(Math.abs(ship.x-e.x)<25&&Math.abs(ship.y-e.y)<25){enemies.splice(i,1);lives--;if(lives<=0){updateHud();end();return}}else if(e.y>540){enemies.splice(i,1);lives--;if(lives<=0){updateHud();end();return}}}
-if(score>best){best=score;localStorage.setItem('gx-space-best',best)}updateHud();draw();raf=requestAnimationFrame(frame)}
-function start(){cancelAnimationFrame(raf);reset();running=true;paused=false;$('status').textContent='Go!';raf=requestAnimationFrame(frame)}
-$('start').onclick=start;$('pause').onclick=()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';$('status').textContent=paused?'Paused':'Go!';if(!paused){last=0;raf=requestAnimationFrame(frame)}else cancelAnimationFrame(raf)};
-document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '&&!running)start()});document.addEventListener('keyup',e=>keys[e.key]=false);
-document.querySelectorAll('[data-move]').forEach(b=>{const m=b.dataset.move;const on=()=>{if(m==='left')touchMove=-1;else if(m==='right')touchMove=1;else shooting=true};const off=()=>{touchMove=0;shooting=false};b.addEventListener('pointerdown',e=>{e.preventDefault();on()});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))});
-reset();
+<header><a class="brand" href="index.html">GENXULTRA <span>GAMING PRO</span></a><a class="btn" href="games.html">← All Games</a></header>
+<main><section class="game" aria-label="3D space shooter game"><canvas id="scene"></canvas>
+<div class="hud"><div class="stat"><small>SCORE</small><span id="score">0</span></div><div class="stat"><small>SHIELDS</small><span id="lives">3</span></div><div class="stat"><small>BEST</small><span id="best">0</span></div></div>
+<div class="actions"><button id="pause">Ⅱ Pause</button></div>
+<div class="tip">← → / A D to steer · SPACE to fire</div>
+<div class="controls"><button id="left">◀ LEFT</button><button class="fire" id="fire">● FIRE</button><button id="right">RIGHT ▶</button></div>
+<div class="overlay" id="overlay"><div class="dialog"><div style="font-size:2.5rem">🚀</div><h1>3D SPACE <span>SHOOTER</span></h1><p>Pilot your 3D starfighter, dodge incoming enemy ships and protect your shields!</p><p style="font-size:.85rem">Keyboard: ← → or A / D · Space to fire<br>Mobile: use the on-screen controls</p><button id="start">▶ START MISSION</button></div></div>
+</section></main><footer>© <span id="year"></span> GenXultra Gaming Pro · 3D Arcade Mission</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#scene'),overlay=document.querySelector('#overlay');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030713);scene.fog=new THREE.Fog(0x030713,35,125);
+const camera=new THREE.PerspectiveCamera(62,1,.1,180);camera.position.set(0,5.2,13);camera.lookAt(0,0,-12);
+scene.add(new THREE.HemisphereLight(0x9dbdff,0x17152c,2.1));const keyLight=new THREE.PointLight(0x438cff,65,65);keyLight.position.set(-8,7,1);scene.add(keyLight);const redLight=new THREE.PointLight(0xff244c,45,55);redLight.position.set(8,4,-18);scene.add(redLight);
+const mat=(color,metalness=.25,roughness=.38,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.5});
+const shipMat=mat(0x27b9ff,.65,.25,0x063d78),dark=mat(0x172338,.55,.35),canopyMat=mat(0x8deaff,.45,.18,0x063c66),enemyMat=mat(0xe83c58,.45,.32,0x650817),laserMat=new THREE.MeshBasicMaterial({color:0x54f7ff}),enemyLaserMat=new THREE.MeshBasicMaterial({color:0xff5570});
+function buildShip(isEnemy=false){const g=new THREE.Group(),bodyMat=isEnemy?enemyMat:shipMat;
+const body=new THREE.Mesh(new THREE.ConeGeometry(.72,2.7,5),bodyMat);body.rotation.x=Math.PI/2;body.position.z=-.1;g.add(body);
+const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.38,14,10),isEnemy?dark:canopyMat);cockpit.scale.set(.8,.5,1.15);cockpit.position.set(0,.35,.12);g.add(cockpit);
+for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,1.25),bodyMat);wing.position.set(side*.95,-.08,.42);wing.rotation.y=side*.16;g.add(wing);
+const pod=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.85,10),dark);pod.rotation.x=Math.PI/2;pod.position.set(side*1.05,-.13,.75);g.add(pod);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:isEnemy?0xff344e:0x24dfff}));glow.position.set(side*.4,-.13,1.13);g.add(glow)}
+g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return g}
+const player=buildShip(false);player.position.set(0,0,5);scene.add(player);
+const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<900;i++)starPos.push((Math.random()-.5)*95,(Math.random()-.5)*65,-Math.random()*125);
+starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xb9d8ff,size:.16,transparent:true,opacity:.9}));scene.add(stars);
+const enemies=[],shots=[],enemyShots=[];const laserGeo=new THREE.CapsuleGeometry(.075,.7,3,7),enemyLaserGeo=new THREE.CapsuleGeometry(.09,.55,3,7);
+let active=false,paused=false,score=0,lives=3,best=Number(localStorage.getItem('gx-space-3d-best')||0),spawn=0,fireClock=0,last=0,move=0,fireHeld=false,keys={};
+document.querySelector('#best').textContent=best;document.querySelector('#year').textContent=new Date().getFullYear();
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+function hud(){document.querySelector('#score').textContent=score;document.querySelector('#lives').textContent=lives;document.querySelector('#best').textContent=best}
+function shoot(){const b=new THREE.Mesh(laserGeo,laserMat);b.rotation.x=Math.PI/2;b.position.set(player.position.x,player.position.y,player.position.z-1.45);scene.add(b);shots.push(b)}
+function spawnEnemy(){const e=buildShip(true);e.scale.setScalar(.8+Math.random()*.12);e.position.set((Math.random()-.5)*10, (Math.random()-.5)*2.4,-75);e.rotation.y=Math.PI;scene.add(e);enemies.push({mesh:e,speed:13+Math.random()*8+score*.025,fire:1.4+Math.random()*1.6})}
+function enemyFire(e){const b=new THREE.Mesh(enemyLaserGeo,enemyLaserMat);b.rotation.x=Math.PI/2;b.position.copy(e.mesh.position);b.position.z+=1.6;scene.add(b);enemyShots.push(b)}
+function removeAt(arr,i){scene.remove(arr[i]);arr.splice(i,1)}
+function reset(){[enemies,shots,enemyShots].forEach(a=>{while(a.length)removeAt(a,a.length-1)});score=0;lives=3;spawn=0;fireClock=0;player.position.set(0,0,5);player.rotation.set(0,0,0);hud()}
+function gameOver(){active=false;overlay.style.display='flex';overlay.querySelector('h1').innerHTML='MISSION <span>OVER</span>';overlay.querySelector('p').textContent='Mission score: '+score+'. Ready to launch again?';document.querySelector('#start').textContent='↻ PLAY AGAIN'}
+function start(){reset();active=true;paused=false;overlay.style.display='none';document.querySelector('#pause').textContent='Ⅱ Pause';last=0;requestAnimationFrame(loop)}
+function loop(now){if(!active||paused)return;const dt=Math.min((now-last)/1000||.016,.04);last=now;
+const dir=(keys.ArrowLeft||keys.a?-1:0)+(keys.ArrowRight||keys.d?1:0)+move;player.position.x=THREE.MathUtils.clamp(player.position.x+dir*10*dt,-5.4,5.4);player.position.y=THREE.MathUtils.lerp(player.position.y,dir===0?0:Math.abs(dir)*.18,.08);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-dir*.2,.12);
+stars.position.z+=22*dt;if(stars.position.z>35)stars.position.z=0;
+fireClock+=dt;if((keys[' ']||fireHeld)&&fireClock>.22){shoot();fireClock=0}
+spawn+=dt;if(spawn>Math.max(.48,1.25-score*.0015)){spawn=0;spawnEnemy()}
+for(let i=shots.length-1;i>=0;i--){shots[i].position.z-=58*dt;if(shots[i].position.z< -90)removeAt(shots,i)}
+for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];e.mesh.position.z+=e.speed*dt;e.mesh.position.x+=Math.sin(now*.0015+i)*.6*dt;e.fire-=dt;if(e.fire<=0&&e.mesh.position.z<2){enemyFire(e);e.fire=2.1+Math.random()*1.4}
+let hit=-1;for(let j=0;j<shots.length;j++){if(shots[j].position.distanceTo(e.mesh.position)<1.45){hit=j;break}}
+if(hit>=0){removeAt(shots,hit);scene.remove(e.mesh);enemies.splice(i,1);score+=10;continue}
+if(e.mesh.position.distanceTo(player.position)<1.65){scene.remove(e.mesh);enemies.splice(i,1);lives--;hud();if(lives<=0){best=Math.max(best,score);localStorage.setItem('gx-space-3d-best',best);hud();gameOver();return}}
+else if(e.mesh.position.z>12){scene.remove(e.mesh);enemies.splice(i,1);lives--;hud();if(lives<=0){best=Math.max(best,score);localStorage.setItem('gx-space-3d-best',best);hud();gameOver();return}}}
+for(let i=enemyShots.length-1;i>=0;i--){const b=enemyShots[i];b.position.z+=35*dt;if(b.position.distanceTo(player.position)<1.15){removeAt(enemyShots,i);lives--;hud();if(lives<=0){best=Math.max(best,score);localStorage.setItem('gx-space-3d-best',best);hud();gameOver();return}}else if(b.position.z>15)removeAt(enemyShots,i)}
+best=Math.max(best,score);hud();renderer.render(scene,camera);requestAnimationFrame(loop)}
+function idle(){if(!active)renderer.render(scene,camera);requestAnimationFrame(idle)}idle();
+document.querySelector('#start').onclick=start;document.querySelector('#pause').onclick=()=>{if(!active)return;paused=!paused;document.querySelector('#pause').textContent=paused?'▶ Resume':'Ⅱ Pause';if(!paused){last=0;requestAnimationFrame(loop)}};
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '&&!active)start()});document.addEventListener('keyup',e=>keys[e.key]=false);
+function bind(id,down,up){const el=document.querySelector(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down()});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,up))}
+bind('#left',()=>move=-1,()=>move=0);bind('#right',()=>move=1,()=>move=0);bind('#fire',()=>fireHeld=true,()=>fireHeld=false);window.addEventListener('blur',()=>{keys={};move=0;fireHeld=false});
 </script></body></html>
