@@ -67,7 +67,7 @@ for(const x of [-.48,.48]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.25,.
 return g}
 const player=makeCar(0xf32336);player.position.set(0,0,3.2);scene.add(player);
 const porscheLoader=new GLTFLoader();
-const PORSCHE_MODEL_URL='https://github.com/ayaansep03official-svg/GenXultra-gaming-pro/releases/download/v1.0/2023_porsche_mission_x_concept.glb';
+const PORSCHE_MODEL_URL='/models/porsche.glb';
 porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
   const porsche=gltf.scene;
   porsche.rotation.y=Math.PI;
