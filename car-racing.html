@@ -49,7 +49,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c6e8);scene.fog=new THREE.Fog(0x87c6e8,55,190);
-const camera=new THREE.PerspectiveCamera(62,1,.1,260);camera.position.set(0,6.2,12.5);
+const camera=new THREE.PerspectiveCamera(68,1,.1,260);camera.position.set(0,3.8,9.0);
 scene.add(new THREE.HemisphereLight(0xe5f6ff,0x33442b,2.1));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.5);sun.position.set(-8,18,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -130,7 +130,7 @@ function start(){reset();active=true;paused=false;overlay.style.display='none';l
 function loop(now){if(!active||paused)return;const dt=Math.min((now-last)/1000||.016,.04);last=now;
 const direction=(keys.ArrowLeft||keys.a?-1:0)+(keys.ArrowRight||keys.d?1:0)+steer;
 player.position.x=THREE.MathUtils.clamp(player.position.x+direction*7.2*dt,-3.65,3.65);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-direction*.12,.13);
-camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.28,.045);camera.lookAt(player.position.x*.12,1,-12);
+camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.62,.075);camera.position.y=THREE.MathUtils.lerp(camera.position.y,3.8,.06);camera.position.z=THREE.MathUtils.lerp(camera.position.z,9.0,.06);camera.lookAt(player.position.x*.42,1.05,-13);
 speed=Math.min(58,32+score*.012);score+=dt*speed*.7;spawnClock+=dt;
 if(spawnClock>Math.max(.72,1.55-score/950)){spawnClock=0;spawnTraffic()}
 for(const d of dashes){d.position.z+=speed*dt;if(d.position.z>16)d.position.z-=220}
