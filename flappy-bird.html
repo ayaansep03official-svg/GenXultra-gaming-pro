@@ -18,9 +18,9 @@ footer{text-align:center;color:#999;padding:20px;border-top:1px solid var(--line
 <section class="panel"><div class="stats"><span id="score">Score: 0</span><span id="best">Best: 0</span></div><canvas id="game" width="360" height="520" aria-label="Flappy Bird game"></canvas><div class="controls"><button id="start">▶ Start / Restart</button></div><p id="status" class="muted" aria-live="polite">Press Start, then tap or press Space to flap.</p><p class="hint">Desktop: Space / ↑ / click · Mobile: tap the game area.</p></section></main><footer>© <span id="year"></span> GenXultra Gaming Pro</footer>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();
-let bird,pipes,score,running=false,raf=0,last=0,frameCount=0,started=false;
+let bird,pipes,score,running=false,raf=0,last=0,frameCount=0,pipeTimer=0,started=false;
 let best=Number(localStorage.getItem('gx-flappy-best')||0);$('best').textContent='Best: '+best;
-function reset(){bird={x:92,y:245,vy:0,r:13};pipes=[];score=0;frameCount=0;started=false;update();draw()}
+function reset(){bird={x:92,y:245,vy:0,r:13};pipes=[];score=0;frameCount=0;pipeTimer=0;started=false;update();draw()}
 function update(){ $('score').textContent='Score: '+score;$('best').textContent='Best: '+best }
 function draw(){const g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,'#101c39');g.addColorStop(1,'#203e56');ctx.fillStyle=g;ctx.fillRect(0,0,360,520);
 ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<5;i++){let x=(i*93-(frameCount*.35)%450+450)%450;ctx.beginPath();ctx.arc(x,95+(i%2)*70,23,0,Math.PI*2);ctx.arc(x+24,95+(i%2)*70,17,0,Math.PI*2);ctx.fill()}
@@ -30,12 +30,12 @@ ctx.fillStyle='#d6c28a';ctx.fillRect(0,500,360,20);ctx.fillStyle='#8d7746';for(l
 if(!started&&!running){ctx.fillStyle='#fff';ctx.font='bold 18px Arial';ctx.textAlign='center';ctx.fillText('TAP / SPACE TO FLY',180,300)}}
 function flap(){if(!running)return;if(!started){started=true;$('status').textContent='Keep flying!'}bird.vy=-6.3}
 function end(){running=false;cancelAnimationFrame(raf);$('status').textContent='Game Over! Score: '+score+' · Press Start / Restart to play again.';draw()}
-function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67||1,2);last=t;frameCount+=dt;bird.vy+=.34*dt;bird.y+=bird.vy*dt;
-if(started){if(frameCount%92<dt){let gapY=115+Math.random()*220;pipes.push({x:375,gapY,passed:false})}pipes.forEach(p=>p.x-=2.5*dt);pipes=pipes.filter(p=>p.x>-70);
+function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67||1,2);last=t;frameCount+=dt;if(started){bird.vy+=.34*dt;bird.y+=bird.vy*dt;pipeTimer+=dt;
+if(pipeTimer>=92){pipeTimer=0;let gapY=115+Math.random()*220;pipes.push({x:375,gapY,passed:false})}pipes.forEach(p=>p.x-=2.5*dt);pipes=pipes.filter(p=>p.x>-70);
 for(const p of pipes){if(!p.passed&&p.x+54<bird.x){p.passed=true;score++;if(score>best){best=score;localStorage.setItem('gx-flappy-best',best)}update()}
 const inX=bird.x+bird.r>p.x&&bird.x-bird.r<p.x+54;const inGap=bird.y-bird.r>p.gapY&&bird.y+bird.r<p.gapY+150;if(inX&&!inGap){end();return}}
 if(bird.y+bird.r>500||bird.y-bird.r<0){end();return}}
-draw();raf=requestAnimationFrame(loop)}
+}else{bird.y=245+Math.sin(frameCount/12)*5}draw();raf=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(raf);reset();running=true;last=0;$('status').textContent='Tap or press Space to flap!';raf=requestAnimationFrame(loop)}
 $('start').onclick=start;c.addEventListener('pointerdown',e=>{e.preventDefault();if(!running)start();else flap()});document.addEventListener('keydown',e=>{if([' ','ArrowUp'].includes(e.key)){e.preventDefault();if(!running)start();else flap()}});reset();
 </script></body></html>
