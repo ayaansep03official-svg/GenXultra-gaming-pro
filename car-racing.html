@@ -47,7 +47,7 @@ const loaderScreen=document.querySelector('#loader'),loadBar=document.querySelec
 let loadingFinished=false;
 function finishLoading(message){if(loadingFinished)return;loadingFinished=true;loadStatus.textContent=message;loadBar.style.width='100%';loadPercent.textContent='Ready';setTimeout(()=>{loaderScreen.style.display='none';},450)}
 // Never leave the player trapped on the loading screen if a model server is slow or unreachable.
-const loadingFailsafe=setTimeout(()=>finishLoading('Taking longer than expected. Starting with the built-in car...'),10000);
+const loadingFailsafe=setTimeout(()=>finishLoading('The 3D model is taking too long. Starting with the built-in car...'),30000);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
@@ -144,6 +144,8 @@ new GLTFLoader().load(ROAD_MODEL_URL,gltf=>{
   }
 },undefined,error=>console.warn('HD road model unavailable; using procedural road.',error));
 porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
+  // If the fallback screen has already appeared, ignore a late GLB response.
+  if(loadingFinished)return;
   clearTimeout(loadingFailsafe);
   const porsche=gltf.scene;
   porsche.rotation.y=Math.PI;
@@ -159,6 +161,7 @@ porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
   console.info('Porsche Mission X loaded',size.toArray());
   finishLoading('Porsche Mission X loaded. Get ready!');
 },event=>{
+  if(loadingFinished)return;
   if(event.lengthComputable){
     const percent=Math.round(event.loaded/event.total*100);
     loadBar.style.width=percent+'%';
