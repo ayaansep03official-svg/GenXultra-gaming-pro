@@ -39,17 +39,17 @@ g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return g}
 const player=buildShip(false);player.position.set(0,0,5);scene.add(player);
 const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<900;i++)starPos.push((Math.random()-.5)*95,(Math.random()-.5)*65,-Math.random()*125);
 starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xb9d8ff,size:.16,transparent:true,opacity:.9}));scene.add(stars);
-const enemies=[],shots=[],enemyShots=[];const laserGeo=new THREE.CapsuleGeometry(.075,.7,3,7),enemyLaserGeo=new THREE.CapsuleGeometry(.09,.55,3,7);
+const enemies=[],shots=[],enemyShots=[];const enemyGroup=new THREE.Group(),enemyShotGroup=new THREE.Group();scene.add(enemyGroup,enemyShotGroup);const laserGeo=new THREE.CapsuleGeometry(.075,.7,3,7),enemyLaserGeo=new THREE.CapsuleGeometry(.09,.55,3,7);
 let active=false,paused=false,score=0,lives=3,best=Number(localStorage.getItem('gx-space-3d-best')||0),spawn=0,fireClock=0,last=0,move=0,fireHeld=false,keys={};
 document.querySelector('#best').textContent=best;document.querySelector('#year').textContent=new Date().getFullYear();
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
 function hud(){document.querySelector('#score').textContent=score;document.querySelector('#lives').textContent=lives;document.querySelector('#best').textContent=best}
 function shoot(){const b=new THREE.Mesh(laserGeo,laserMat);b.rotation.x=Math.PI/2;b.position.set(player.position.x,player.position.y,player.position.z-1.45);scene.add(b);shots.push(b)}
-function spawnEnemy(){const e=buildShip(true);e.scale.setScalar(.8+Math.random()*.12);e.position.set((Math.random()-.5)*10, (Math.random()-.5)*2.4,-75);e.rotation.y=Math.PI;scene.add(e);enemies.push({mesh:e,speed:13+Math.random()*8+score*.025,fire:1.4+Math.random()*1.6})}
-function enemyFire(e){const b=new THREE.Mesh(enemyLaserGeo,enemyLaserMat);b.rotation.x=Math.PI/2;b.position.copy(e.mesh.position);b.position.z+=1.6;scene.add(b);enemyShots.push(b)}
-function removeAt(arr,i){scene.remove(arr[i]);arr.splice(i,1)}
-function reset(){[enemies,shots,enemyShots].forEach(a=>{while(a.length)removeAt(a,a.length-1)});score=0;lives=3;spawn=0;fireClock=0;player.position.set(0,0,5);player.rotation.set(0,0,0);hud()}
-function gameOver(){active=false;paused=false;keys={};move=0;fireHeld=false;for(const group of [enemies,shots,enemyShots]){while(group.length)removeAt(group,group.length-1)}overlay.style.display='flex';overlay.querySelector('h1').innerHTML='MISSION <span>OVER</span>';overlay.querySelector('p').textContent='Mission score: '+score+'. Ready to launch again?';document.querySelector('#start').textContent='↻ PLAY AGAIN'}
+function spawnEnemy(){const e=buildShip(true);e.scale.setScalar(.8+Math.random()*.12);e.position.set((Math.random()-.5)*10, (Math.random()-.5)*2.4,-75);e.rotation.y=Math.PI;enemyGroup.add(e);enemies.push({mesh:e,speed:13+Math.random()*8+score*.025,fire:1.4+Math.random()*1.6})}
+function enemyFire(e){const b=new THREE.Mesh(enemyLaserGeo,enemyLaserMat);b.rotation.x=Math.PI/2;b.position.copy(e.mesh.position);b.position.z+=1.6;enemyShotGroup.add(b);enemyShots.push(b)}
+function removeAt(arr,i){const obj=arr[i];if(obj&&obj.parent)obj.parent.remove(obj);arr.splice(i,1)}
+function clearDynamicObjects(){for(const a of [enemies,shots,enemyShots]){while(a.length)removeAt(a,a.length-1)}enemyGroup.clear();enemyShotGroup.clear()}\nfunction reset(){clearDynamicObjects();score=0;lives=3;spawn=0;fireClock=0;player.position.set(0,0,5);player.rotation.set(0,0,0);hud()}
+function gameOver(){active=false;paused=false;keys={};move=0;fireHeld=false;clearDynamicObjects();overlay.style.display='flex';overlay.querySelector('h1').innerHTML='MISSION <span>OVER</span>';overlay.querySelector('p').textContent='Mission score: '+score+'. Ready to launch again?';document.querySelector('#start').textContent='↻ PLAY AGAIN'}
 function start(){reset();active=true;paused=false;overlay.style.display='none';document.querySelector('#pause').textContent='Ⅱ Pause';last=0;requestAnimationFrame(loop)}
 function loop(now){if(!active||paused)return;const dt=Math.min((now-last)/1000||.016,.04);last=now;
 const dir=(keys.ArrowLeft||keys.a?-1:0)+(keys.ArrowRight||keys.d?1:0)+move;player.position.x=THREE.MathUtils.clamp(player.position.x+dir*10*dt,-5.4,5.4);player.position.y=THREE.MathUtils.lerp(player.position.y,dir===0?0:Math.abs(dir)*.18,.08);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-dir*.2,.12);
