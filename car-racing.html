@@ -103,6 +103,22 @@ return g
 const player=makeCar(0xf32336);player.position.set(0,0,3.2);scene.add(player);
 const porscheLoader=new GLTFLoader();
 const PORSCHE_MODEL_URL='/models/porsche.glb';
+const ROAD_MODEL_URL='/models/road.glb';
+// Load the user's HD road asset. The procedural road remains as a fallback.
+new GLTFLoader().load(ROAD_MODEL_URL,gltf=>{
+  const roadModel=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(roadModel);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  if(size.x>0 && size.z>0){
+    roadModel.scale.set(11/size.x,1,240/size.z);
+    roadModel.position.set(-center.x*roadModel.scale.x,-bounds.min.y*roadModel.scale.y-.075,-95-center.z*roadModel.scale.z);
+    roadModel.traverse(obj=>{if(obj.isMesh){obj.receiveShadow=true;obj.castShadow=false;if(obj.material){obj.material.side=THREE.DoubleSide;}}});
+    scene.add(roadModel);
+    road.visible=false;
+    console.info('HD road asset loaded',size.toArray());
+  }
+},undefined,error=>console.warn('HD road model unavailable; using procedural road.',error));
 porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
   const porsche=gltf.scene;
   porsche.rotation.y=Math.PI;
