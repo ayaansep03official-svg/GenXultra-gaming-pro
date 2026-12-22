@@ -591,6 +591,25 @@ header:hover{
     body.light-theme .gx-support-dialog{background:#fff;color:#171717}
     body.light-theme .gx-sponsor-placeholder p{color:#555}
 
+
+    /* Restricted external-site sandbox viewer */
+    .gx-sandbox-modal{position:fixed;inset:0;z-index:1300;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.88);backdrop-filter:blur(10px)}
+    .gx-sandbox-modal.open{display:grid}
+    .gx-sandbox-dialog{width:min(980px,100%);height:min(780px,92vh);display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid rgba(255,75,75,.42);border-radius:20px;background:#151515;color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+    .gx-sandbox-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .gx-sandbox-head h2{font-size:1.25rem}
+    .gx-sandbox-close{border:1px solid rgba(255,80,80,.5);border-radius:10px;background:#8f0008;color:#fff;padding:8px 13px;font-weight:800;cursor:pointer}
+    .gx-sandbox-form{display:flex;gap:9px}
+    .gx-sandbox-form input{flex:1;min-width:0;padding:12px 14px;border:1px solid rgba(255,80,80,.35);border-radius:10px;background:#080808;color:#fff;font:inherit}
+    .gx-sandbox-form button{padding:11px 17px;border:0;border-radius:10px;background:#b90010;color:#fff;font-weight:800;cursor:pointer}
+    .gx-sandbox-note{color:#c5c5c5;font-size:.82rem}
+    .gx-sandbox-error{min-height:1.3em;color:#ff858b;font-size:.84rem}
+    .gx-sandbox-frame-wrap{flex:1;min-height:0;border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;background:#fff}
+    .gx-sandbox-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+    body.light-theme .gx-sandbox-dialog{background:#fff;color:#171717}
+    body.light-theme .gx-sandbox-form input{background:#f5f5f5;color:#171717}
+    body.light-theme .gx-sandbox-note{color:#555}
+    @media(max-width:560px){.gx-sandbox-dialog{height:94vh;padding:13px}.gx-sandbox-form{flex-direction:column}.gx-sandbox-form button{width:100%}}
   </style>
 
   <script>(function(s){s.dataset.zone='12547949',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
@@ -666,6 +685,31 @@ header:hover{
     </div>
     <button type="button" class="gx-support-close" id="gx-support-dismiss">Close</button>
     <small class="gx-support-note">This is an on-site sponsor information panel, not an advertisement.</small>
+  </div>
+</div>
+
+
+<section id="gx-sandbox-launch" aria-label="Sandbox viewer" style="padding:0 0 45px">
+  <div class="wrap" style="text-align:center">
+    <button class="btn secondary" id="gx-sandbox-open" type="button">🛡️ Open Sandbox Viewer</button>
+    <small class="gx-support-note">External pages are isolated in a restricted frame. Some websites do not allow embedding.</small>
+  </div>
+</section>
+<div class="gx-sandbox-modal" id="gx-sandbox-modal" role="dialog" aria-modal="true" aria-labelledby="gx-sandbox-title" aria-hidden="true">
+  <div class="gx-sandbox-dialog">
+    <div class="gx-sandbox-head">
+      <h2 id="gx-sandbox-title">🛡️ Restricted Sandbox Viewer</h2>
+      <button class="gx-sandbox-close" id="gx-sandbox-close" type="button">Close ✕</button>
+    </div>
+    <form class="gx-sandbox-form" id="gx-sandbox-form">
+      <input id="gx-sandbox-url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url" aria-label="Website HTTPS address" required>
+      <button type="submit">Open inside viewer</button>
+    </form>
+    <p class="gx-sandbox-note">The embedded page receives no script, form, popup, or top-navigation permissions from this viewer. This reduces some risks but does not guarantee a website is safe. Never enter passwords or personal information here.</p>
+    <div class="gx-sandbox-error" id="gx-sandbox-error" role="status" aria-live="polite"></div>
+    <div class="gx-sandbox-frame-wrap">
+      <iframe class="gx-sandbox-frame" id="gx-sandbox-frame" title="Restricted external website preview" sandbox="" referrerpolicy="no-referrer" loading="lazy"></iframe>
+    </div>
   </div>
 </div>
 
@@ -1150,5 +1194,55 @@ header:hover{
   </script>
   <script data-cfasync="false" src="https://bicea.org/22/49c54472f662f7376d6b8dedbfe9014a"></script>
 </div>
+
+
+<script>
+/* Restricted Sandbox Viewer: HTTPS-only, no scripts/forms/popups/top navigation. */
+(()=>{
+  const openButton=document.getElementById('gx-sandbox-open');
+  const modal=document.getElementById('gx-sandbox-modal');
+  const closeButton=document.getElementById('gx-sandbox-close');
+  const form=document.getElementById('gx-sandbox-form');
+  const input=document.getElementById('gx-sandbox-url');
+  const frame=document.getElementById('gx-sandbox-frame');
+  const error=document.getElementById('gx-sandbox-error');
+  if(!openButton||!modal||!closeButton||!form||!input||!frame||!error)return;
+  const close=()=>{
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    frame.removeAttribute('src');
+    error.textContent='';
+    openButton.focus();
+  };
+  openButton.addEventListener('click',()=>{
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    input.focus();
+  });
+  closeButton.addEventListener('click',close);
+  modal.addEventListener('click',event=>{if(event.target===modal)close();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('open'))close();});
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    error.textContent='';
+    let target;
+    try{target=new URL(input.value.trim());}
+    catch{error.textContent='Please enter a valid website address.';return;}
+    if(target.protocol!=='https:'||target.username||target.password){
+      error.textContent='Only normal HTTPS website addresses are allowed.';
+      return;
+    }
+    if(target.hostname==='localhost'||target.hostname.endsWith('.localhost')||
+       target.hostname==='127.0.0.1'||target.hostname==='::1'||
+       /^10\./.test(target.hostname)||/^192\.168\./.test(target.hostname)||
+       /^172\.(1[6-9]|2\d|3[01])\./.test(target.hostname)){
+      error.textContent='Local/private network addresses are not allowed.';
+      return;
+    }
+    frame.src=target.href;
+    error.textContent='Loading preview… If the site blocks embedding, it may remain blank. That is controlled by the destination website.';
+  });
+})();
+</script>
 
 </body></html>
