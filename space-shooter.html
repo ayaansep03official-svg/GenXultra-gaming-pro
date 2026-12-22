@@ -48,7 +48,8 @@ function shoot(){const b=new THREE.Mesh(laserGeo,laserMat);b.rotation.x=Math.PI/
 function spawnEnemy(){const e=buildShip(true);e.scale.setScalar(.8+Math.random()*.12);e.position.set((Math.random()-.5)*10, (Math.random()-.5)*2.4,-75);e.rotation.y=Math.PI;enemyGroup.add(e);enemies.push({mesh:e,speed:13+Math.random()*8+score*.025,fire:1.4+Math.random()*1.6})}
 function enemyFire(e){const b=new THREE.Mesh(enemyLaserGeo,enemyLaserMat);b.rotation.x=Math.PI/2;b.position.copy(e.mesh.position);b.position.z+=1.6;enemyShotGroup.add(b);enemyShots.push(b)}
 function removeAt(arr,i){const obj=arr[i];if(obj&&obj.parent)obj.parent.remove(obj);arr.splice(i,1)}
-function clearDynamicObjects(){for(const a of [enemies,shots,enemyShots]){while(a.length)removeAt(a,a.length-1)}enemyGroup.clear();enemyShotGroup.clear()}\nfunction reset(){clearDynamicObjects();score=0;lives=3;spawn=0;fireClock=0;player.position.set(0,0,5);player.rotation.set(0,0,0);hud()}
+function clearDynamicObjects(){for(const a of [enemies,shots,enemyShots]){while(a.length)removeAt(a,a.length-1)}enemyGroup.clear();enemyShotGroup.clear()}
+function reset(){clearDynamicObjects();score=0;lives=3;spawn=0;fireClock=0;player.position.set(0,0,5);player.rotation.set(0,0,0);hud()}
 function gameOver(){active=false;paused=false;keys={};move=0;fireHeld=false;clearDynamicObjects();overlay.style.display='flex';overlay.querySelector('h1').innerHTML='MISSION <span>OVER</span>';overlay.querySelector('p').textContent='Mission score: '+score+'. Ready to launch again?';document.querySelector('#start').textContent='↻ PLAY AGAIN'}
 function start(){reset();active=true;paused=false;overlay.style.display='none';document.querySelector('#pause').textContent='Ⅱ Pause';last=0;requestAnimationFrame(loop)}
 function loop(now){if(!active||paused)return;const dt=Math.min((now-last)/1000||.016,.04);last=now;
