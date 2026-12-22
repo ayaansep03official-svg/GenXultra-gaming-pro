@@ -44,7 +44,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const canvas=document.querySelector('#scene'),overlay=document.querySelector('#overlay');
 const loaderScreen=document.querySelector('#loader'),loadBar=document.querySelector('#load-bar'),loadPercent=document.querySelector('#load-percent'),loadStatus=document.querySelector('#load-status');
-function finishLoading(message){loadStatus.textContent=message;loadBar.style.width='100%';loadPercent.textContent='Ready';setTimeout(()=>loaderScreen.style.display='none',650)}
+let loadingFinished=false;\nfunction finishLoading(message){if(loadingFinished)return;loadingFinished=true;loadStatus.textContent=message;loadBar.style.width='100%';loadPercent.textContent='Ready';setTimeout(()=>{loaderScreen.style.display='none';},450)}\n// Never leave the player trapped on the loading screen if a model server is slow or unreachable.\nconst loadingFailsafe=setTimeout(()=>finishLoading('Taking longer than expected. Starting with the built-in car...'),10000);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
@@ -136,7 +136,7 @@ new GLTFLoader().load(ROAD_MODEL_URL,gltf=>{
     console.info('HD road asset loaded',size.toArray());
   }
 },undefined,error=>console.warn('HD road model unavailable; using procedural road.',error));
-porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
+porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{\n  clearTimeout(loadingFailsafe);
   const porsche=gltf.scene;
   porsche.rotation.y=Math.PI;
   const bounds=new THREE.Box3().setFromObject(porsche);
