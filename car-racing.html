@@ -44,7 +44,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const canvas=document.querySelector('#scene'),overlay=document.querySelector('#overlay');
 const loaderScreen=document.querySelector('#loader'),loadBar=document.querySelector('#load-bar'),loadPercent=document.querySelector('#load-percent'),loadStatus=document.querySelector('#load-status');
-let loadingFinished=false;\nfunction finishLoading(message){if(loadingFinished)return;loadingFinished=true;loadStatus.textContent=message;loadBar.style.width='100%';loadPercent.textContent='Ready';setTimeout(()=>{loaderScreen.style.display='none';},450)}\n// Never leave the player trapped on the loading screen if a model server is slow or unreachable.\nconst loadingFailsafe=setTimeout(()=>finishLoading('Taking longer than expected. Starting with the built-in car...'),10000);
+let loadingFinished=false;
+function finishLoading(message){if(loadingFinished)return;loadingFinished=true;loadStatus.textContent=message;loadBar.style.width='100%';loadPercent.textContent='Ready';setTimeout(()=>{loaderScreen.style.display='none';},450)}
+// Never leave the player trapped on the loading screen if a model server is slow or unreachable.
+const loadingFailsafe=setTimeout(()=>finishLoading('Taking longer than expected. Starting with the built-in car...'),10000);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
@@ -77,10 +80,14 @@ const g=new THREE.Group();
 const style=type==='random'?['sport','sedan','suv','van'][Math.floor(Math.random()*4)]:type;
 const paint=new THREE.MeshPhysicalMaterial({color,roughness:.2,metalness:.62,clearcoat:1,clearcoatRoughness:.08}),black=mat(0x10151d,.32,.18),windowMat=new THREE.MeshPhysicalMaterial({color:0x8fc9df,roughness:.12,metalness:.42,clearcoat:1,clearcoatRoughness:.04,transparent:true,opacity:.88}),chrome=new THREE.MeshStandardMaterial({color:0xdce8f2,roughness:.16,metalness:1});
 const isSUV=style==='suv',isVan=style==='van',bodyLength=isVan?2.9:2.65,bodyWidth=isSUV?1.58:1.48,bodyHeight=isSUV?.72:.58;
-const body=new THREE.Mesh(new THREE.BoxGeometry(bodyWidth,bodyHeight,bodyLength),paint);body.position.y=.67;body.castShadow=true;body.receiveShadow=true;g.add(body);\n// Slim glossy highlight strips catch the daylight and make the paint feel more reflective.\nconst sideHighlightMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2,metalness:.8,transparent:true,opacity:.48});\nfor(const x of [-bodyWidth*.501,bodyWidth*.501]){const highlight=new THREE.Mesh(new THREE.BoxGeometry(.012,.035,bodyLength*.72),sideHighlightMat);highlight.position.set(x,.82,0);g.add(highlight)}
+const body=new THREE.Mesh(new THREE.BoxGeometry(bodyWidth,bodyHeight,bodyLength),paint);body.position.y=.67;body.castShadow=true;body.receiveShadow=true;g.add(body);
+// Slim glossy highlight strips catch the daylight and make the paint feel more reflective.
+const sideHighlightMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2,metalness:.8,transparent:true,opacity:.48});
+for(const x of [-bodyWidth*.501,bodyWidth*.501]){const highlight=new THREE.Mesh(new THREE.BoxGeometry(.012,.035,bodyLength*.72),sideHighlightMat);highlight.position.set(x,.82,0);g.add(highlight)}
 const hood=new THREE.Mesh(new THREE.BoxGeometry(bodyWidth*.92,.16,.72),paint);hood.position.set(0,1.04,-.78);g.add(hood);
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(isVan?1.28:1.12,isVan?.78:.58,isVan?1.45:1.2),windowMat);cabin.position.set(0,isVan?1.34:1.2,.1);cabin.castShadow=true;g.add(cabin);
-const roof=new THREE.Mesh(new THREE.BoxGeometry(isVan?1.3:1.12,.1,isVan?1.48:1.18),paint);roof.position.set(0,isVan?1.75:1.5,.1);g.add(roof);\nconst windshieldGlint=new THREE.Mesh(new THREE.BoxGeometry(.72,.018,.035),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42}));windshieldGlint.position.set(0,isVan?1.57:1.39,-.47);g.add(windshieldGlint);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(isVan?1.3:1.12,.1,isVan?1.48:1.18),paint);roof.position.set(0,isVan?1.75:1.5,.1);g.add(roof);
+const windshieldGlint=new THREE.Mesh(new THREE.BoxGeometry(.72,.018,.035),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42}));windshieldGlint.position.set(0,isVan?1.57:1.39,-.47);g.add(windshieldGlint);
 for(const x of [-bodyWidth*.52,bodyWidth*.52])for(const z of [-.86,.86]){
  const wheel=new THREE.Group(),rubber=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.18,18),tire);
  rubber.rotation.z=Math.PI/2;wheel.add(rubber);
@@ -136,7 +143,8 @@ new GLTFLoader().load(ROAD_MODEL_URL,gltf=>{
     console.info('HD road asset loaded',size.toArray());
   }
 },undefined,error=>console.warn('HD road model unavailable; using procedural road.',error));
-porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{\n  clearTimeout(loadingFailsafe);
+porscheLoader.load(PORSCHE_MODEL_URL,gltf=>{
+  clearTimeout(loadingFailsafe);
   const porsche=gltf.scene;
   porsche.rotation.y=Math.PI;
   const bounds=new THREE.Box3().setFromObject(porsche);
