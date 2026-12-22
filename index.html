@@ -571,25 +571,16 @@ header:hover{
 
   
     /* Optional on-site sponsor panel */
-    .gx-support-card{max-width:760px;margin:0 auto;padding:34px 24px;text-align:center;border:1px solid rgba(255,70,70,.3);border-radius:24px;background:linear-gradient(135deg,rgba(229,9,20,.16),rgba(255,59,48,.05)),var(--panel);box-shadow:0 16px 48px rgba(0,0,0,.2)}
+    .gx-support-card{max-width:760px;margin:0 auto;padding:34px 24px;text-align:center;border:1px solid rgba(255,190,90,.3);border-radius:24px;background:linear-gradient(135deg,rgba(255,190,90,.13),rgba(255,255,255,.025)),var(--panel);box-shadow:0 16px 48px rgba(0,0,0,.2)}
     .gx-support-card h2{font-size:clamp(1.7rem,4vw,2.35rem);margin:0 0 8px}
     .gx-support-card p{color:var(--muted);margin:0 auto 20px;max-width:590px}
-    .gx-support-btn{border:0;color:#fff;cursor:pointer}
+    .gx-support-btn{border:0;color:#241506!important;background:linear-gradient(135deg,#ffdd8a,#f5a623)!important;cursor:pointer;font-weight:900}
+    .gx-support-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+    .gx-support-note{display:block;margin-top:14px;color:var(--muted);font-size:.8rem}
     .gx-support-note{display:block;color:var(--muted);font-size:.78rem;margin-top:12px}
-    .gx-support-modal{position:fixed;inset:0;z-index:1200;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(10px)}
-    .gx-support-modal.open{display:grid}
-    .gx-support-dialog{position:relative;width:min(520px,100%);padding:30px;border:1px solid rgba(255,70,70,.4);border-radius:22px;background:#171717;color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+
     .gx-support-dialog h3{font-size:1.5rem;margin:8px 0 18px}
-    .gx-support-dialog button{padding:10px 18px;border:1px solid rgba(255,80,80,.5);border-radius:11px;background:#9f0008;color:#fff;font-weight:800;cursor:pointer}
-    .gx-support-dialog button:hover{background:#c90010}
-    .gx-support-dialog .gx-support-close{margin-top:16px;background:transparent}
-    .gx-support-x{position:absolute;right:12px;top:12px;width:38px;height:38px;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;font-size:1.5rem}
-    .gx-sponsor-label{color:#ff777e;font-size:.72rem;font-weight:900;letter-spacing:2px}
-    .gx-sponsor-placeholder{min-height:190px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px dashed rgba(255,100,100,.5);border-radius:16px;background:linear-gradient(145deg,rgba(229,9,20,.17),rgba(255,255,255,.025))}
-    .gx-sponsor-icon{font-size:2.5rem}
-    .gx-sponsor-placeholder p{max-width:340px;color:#c7c7c7;font-size:.9rem}
-    body.light-theme .gx-support-dialog{background:#fff;color:#171717}
-    body.light-theme .gx-sponsor-placeholder p{color:#555}
+
 </style>
 
   
@@ -645,28 +636,14 @@ header:hover{
 <section id="support-us" aria-labelledby="gx-support-title">
   <div class="wrap">
     <div class="gx-support-card">
-      <div class="icon" style="margin:0 auto 15px">❤️</div>
+      <div class="icon" style="margin:0 auto 15px">☕</div>
       <h2 id="gx-support-title">Support GenXultra</h2>
-      <p>Want to support the site? Open our sponsor space to see how you can support GenXultra.</p>
-      <button class="btn gx-support-btn" id="gx-support-open" type="button">❤️ Support GenXultra</button>
-      <small class="gx-support-note">Optional support information. No timed ad or automatic redirect.</small>
+      <p>If you enjoy the games, you can support the project by buying us a coffee.</p>
+      <button class="btn gx-support-btn" id="gx-coffee-button" type="button">☕ Buy Me a Coffee</button>
+      <small class="gx-support-note">Support link coming soon.</small>
     </div>
   </div>
 </section>
-<div class="gx-support-modal" id="gx-support-modal" role="dialog" aria-modal="true" aria-labelledby="gx-support-dialog-title" aria-hidden="true">
-  <div class="gx-support-dialog">
-    <button type="button" class="gx-support-x" id="gx-support-x" aria-label="Close sponsor panel">×</button>
-    <div class="gx-sponsor-label">GENXULTRA · SPONSOR SPACE</div>
-    <h3 id="gx-support-dialog-title">❤️ Thanks for supporting us!</h3>
-    <div class="gx-sponsor-placeholder">
-      <div class="gx-sponsor-icon" aria-hidden="true">📢</div>
-      <strong>Your sponsor message goes here</strong>
-      <p>Add your own sponsor image, message, or approved promotional content here.</p>
-    </div>
-    <button type="button" class="gx-support-close" id="gx-support-dismiss">Close</button>
-    <small class="gx-support-note">This is an on-site sponsor information panel, not an advertisement.</small>
-  </div>
-</div>
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> GenXultra Gaming Pro. All rights reserved.</span><div class="visitor-counter" aria-live="polite"><span class="counter-icon">◉</span><span><strong id="visitor-total">—</strong> <small>Total Visitors</small></span></div><span><a class="privacy-policy-button" href="privacy-policy.html">🔒 Privacy Policy</a></span><span>Made for gamers. Built with passion. 🎮</span></div></footer>
 <script>
@@ -1106,31 +1083,6 @@ header:hover{
     }catch{label.textContent="Try again";}
     finally{button.disabled=false;}
   });
-})();
-</script>
-
-
-<script>
-(()=>{
-  const openBtn=document.getElementById("gx-support-open");
-  const modal=document.getElementById("gx-support-modal");
-  const closeBtn=document.getElementById("gx-support-dismiss");
-  const xBtn=document.getElementById("gx-support-x");
-  if(!openBtn||!modal||!closeBtn||!xBtn)return;
-  const close=()=>{
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden","true");
-    openBtn.focus();
-  };
-  openBtn.addEventListener("click",()=>{
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden","false");
-    closeBtn.focus();
-  });
-  closeBtn.addEventListener("click",close);
-  xBtn.addEventListener("click",close);
-  modal.addEventListener("click",event=>{if(event.target===modal)close();});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();});
 })();
 </script>
 
