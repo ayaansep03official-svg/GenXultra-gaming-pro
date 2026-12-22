@@ -574,22 +574,29 @@ header:hover{
     @media(max-width:560px){#gx-like-widget{right:14px;bottom:82px;padding:9px 13px;font-size:.84rem}}
 
   
-    /* Optional Support Us panel + disclosure dialog */
+    /* Optional on-site sponsor panel with a non-blocking 30-second timer */
     .gx-support-card{max-width:760px;margin:0 auto;padding:34px 24px;text-align:center;border:1px solid rgba(255,70,70,.3);border-radius:24px;background:linear-gradient(135deg,rgba(229,9,20,.16),rgba(255,59,48,.05)),var(--panel);box-shadow:0 16px 48px rgba(0,0,0,.2)}
     .gx-support-card h2{font-size:clamp(1.7rem,4vw,2.35rem);margin:0 0 8px}
     .gx-support-card p{color:var(--muted);margin:0 auto 20px;max-width:590px}
     .gx-support-btn{border:0;color:#fff;cursor:pointer}
     .gx-support-note{display:block;color:var(--muted);font-size:.78rem;margin-top:12px}
-    .gx-support-modal{position:fixed;inset:0;z-index:1200;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}
+    .gx-support-modal{position:fixed;inset:0;z-index:1200;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(10px)}
     .gx-support-modal.open{display:grid}
-    .gx-support-dialog{width:min(440px,100%);padding:28px;border:1px solid rgba(255,70,70,.4);border-radius:22px;background:#171717;color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
-    .gx-support-dialog h3{font-size:1.4rem;margin-bottom:10px}
-    .gx-support-dialog p{color:#c7c7c7;font-size:.94rem;margin-bottom:18px}
+    .gx-support-dialog{position:relative;width:min(520px,100%);padding:30px;border:1px solid rgba(255,70,70,.4);border-radius:22px;background:#171717;color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+    .gx-support-dialog h3{font-size:1.5rem;margin:8px 0 18px}
     .gx-support-dialog button{padding:10px 18px;border:1px solid rgba(255,80,80,.5);border-radius:11px;background:#9f0008;color:#fff;font-weight:800;cursor:pointer}
     .gx-support-dialog button:hover{background:#c90010}
-    .gx-support-dialog .gx-support-close{margin-left:8px;background:transparent}
+    .gx-support-dialog .gx-support-close{margin-top:16px;background:transparent}
+    .gx-support-x{position:absolute;right:12px;top:12px;width:38px;height:38px;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;font-size:1.5rem}
+    .gx-sponsor-label{color:#ff777e;font-size:.72rem;font-weight:900;letter-spacing:2px}
+    .gx-sponsor-placeholder{min-height:190px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px dashed rgba(255,100,100,.5);border-radius:16px;background:linear-gradient(145deg,rgba(229,9,20,.17),rgba(255,255,255,.025))}
+    .gx-sponsor-icon{font-size:2.5rem}
+    .gx-sponsor-placeholder p{max-width:340px;color:#c7c7c7;font-size:.9rem}
+    .gx-sponsor-timer{display:flex;justify-content:space-between;align-items:center;margin-top:17px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.06);color:#ddd;font-size:.88rem}
+    .gx-sponsor-timer strong{color:#ff777e;font-size:1.05rem;font-variant-numeric:tabular-nums}
     body.light-theme .gx-support-dialog{background:#fff;color:#171717}
-    body.light-theme .gx-support-dialog p{color:#555}
+    body.light-theme .gx-sponsor-placeholder p{color:#555}
+    body.light-theme .gx-sponsor-timer{background:rgba(0,0,0,.06);color:#333}
 
   </style>
 
@@ -647,17 +654,28 @@ header:hover{
     <div class="gx-support-card">
       <div class="icon" style="margin:0 auto 15px">❤️</div>
       <h2 id="gx-support-title">Support GenXultra</h2>
-      <p>Enjoying our games and videos? You can support the website by choosing to visit a sponsored link. Supporting is completely optional.</p>
+      <p>Want to support the site? Open our on-site sponsor space. It is optional and will not send you to another website.</p>
       <button class="btn gx-support-btn" id="gx-support-open" type="button">❤️ Support GenXultra</button>
-      <small class="gx-support-note">An external advertising link may contain promotional offers. You never need to click it to use this website.</small>
+      <small class="gx-support-note">No external redirect. You can close the sponsor panel whenever you like.</small>
     </div>
   </div>
 </section>
 <div class="gx-support-modal" id="gx-support-modal" role="dialog" aria-modal="true" aria-labelledby="gx-support-dialog-title" aria-hidden="true">
   <div class="gx-support-dialog">
+    <button type="button" class="gx-support-x" id="gx-support-x" aria-label="Close sponsor panel">×</button>
+    <div class="gx-sponsor-label">GENXULTRA · SPONSOR SPACE</div>
     <h3 id="gx-support-dialog-title">❤️ Thanks for supporting us!</h3>
-    <p>This button is a preview. The external advertising destination has not been connected because its ad content and redirect behavior have not yet been verified. You can keep browsing and playing games without clicking any ads.</p>
+    <div class="gx-sponsor-placeholder">
+      <div class="gx-sponsor-icon" aria-hidden="true">📢</div>
+      <strong>Your sponsor message goes here</strong>
+      <p>Add your own sponsor image, message, or approved promotional content here.</p>
+    </div>
+    <div class="gx-sponsor-timer" aria-live="polite">
+      <span id="gx-support-status">Sponsor space open</span>
+      <strong><span id="gx-support-seconds">30</span>s</strong>
+    </div>
     <button type="button" class="gx-support-close" id="gx-support-dismiss">Close</button>
+    <small class="gx-support-note">This is an on-site sponsor display, not a third-party ad impression.</small>
   </div>
 </div>
 
@@ -1109,10 +1127,39 @@ header:hover{
   const openBtn=document.getElementById("gx-support-open");
   const modal=document.getElementById("gx-support-modal");
   const closeBtn=document.getElementById("gx-support-dismiss");
-  if(!openBtn||!modal||!closeBtn)return;
-  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");openBtn.focus();};
-  openBtn.addEventListener("click",()=>{modal.classList.add("open");modal.setAttribute("aria-hidden","false");closeBtn.focus();});
+  const xBtn=document.getElementById("gx-support-x");
+  const secondsNode=document.getElementById("gx-support-seconds");
+  const statusNode=document.getElementById("gx-support-status");
+  if(!openBtn||!modal||!closeBtn||!xBtn||!secondsNode||!statusNode)return;
+  let timer=null;
+  let remaining=30;
+  const close=()=>{
+    if(timer){clearInterval(timer);timer=null;}
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden","true");
+    openBtn.focus();
+  };
+  const open=()=>{
+    if(timer)clearInterval(timer);
+    remaining=30;
+    secondsNode.textContent=String(remaining);
+    statusNode.textContent="Sponsor space open";
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden","false");
+    closeBtn.focus();
+    timer=setInterval(()=>{
+      remaining=Math.max(0,remaining-1);
+      secondsNode.textContent=String(remaining);
+      if(remaining===0){
+        clearInterval(timer);
+        timer=null;
+        statusNode.textContent="Thanks for viewing!";
+      }
+    },1000);
+  };
+  openBtn.addEventListener("click",open);
   closeBtn.addEventListener("click",close);
+  xBtn.addEventListener("click",close);
   modal.addEventListener("click",event=>{if(event.target===modal)close();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();});
 })();
